@@ -6,8 +6,14 @@ import {
 } from 'react-native';
 import EmployeeListScreen from './src/screens/employees/EmployeeListScreen';
 import AppNavigator from './src/navigation/AppNavigator';
+import { Provider } from 'react-redux';
+import { store } from './src/app/store';
 function App() {
-  return <AppNavigator />;
+  return (
+    <Provider store={store}>
+      <AppNavigator />
+    </Provider>
+  );
 
 
 }
