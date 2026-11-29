@@ -1,33 +1,71 @@
-import { createSlice } from '@reduxjs/toolkit';
+
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { Employee } from '../../types/employee';
 
 import {
     fetchEmployees,
     addEmployee,
-    // editEmployee,   // (Commented out since you only want Fetch and Add for now)
-    // removeEmployee, // (Commented out)
+    editEmployee,
+    removeEmployee,
 } from './employeeThunks';
 
 type EmployeeState = {
     employees: Employee[];
     loading: boolean;
     error: string | null;
+    deletedEmployeeIds: number[];
 };
 
 const initialState: EmployeeState = {
     employees: [],
     loading: false,
     error: null,
+    deletedEmployeeIds: [],
 };
 
 const employeeSlice = createSlice({
     name: 'employees',
     initialState,
-    reducers: {},
 
+    // Synchronous reducers
+    reducers: {
+        employeeAddedLocally: (state, action: PayloadAction<Employee>) => {
+            const exists = state.employees.some(
+                employee => employee.id === action.payload.id,
+            );
+
+            if (!exists) {
+                state.employees.unshift(action.payload);
+            }
+        },
+
+        employeeUpdatedLocally: (state, action: PayloadAction<Employee>) => {
+            const index = state.employees.findIndex(
+                employee => employee.id === action.payload.id,
+            );
+
+            if (index !== -1) {
+                state.employees[index] = action.payload;
+            } else {
+                state.employees.unshift(action.payload);
+            }
+        },
+
+        employeeDeletedLocally: (state, action: PayloadAction<number>) => {
+            if (!state.deletedEmployeeIds.includes(action.payload)) {
+                state.deletedEmployeeIds.push(action.payload);
+            }
+
+            state.employees = state.employees.filter(
+                employee => employee.id !== action.payload,
+            );
+        },
+    },
+
+    // Asynchronous thunk handlers
     extraReducers: builder => {
-        // ── 1. FETCH EMPLOYEES ──────────────────────────────────────
+        // FETCH EMPLOYEES
         builder
             .addCase(fetchEmployees.pending, state => {
                 state.loading = true;
@@ -35,14 +73,33 @@ const employeeSlice = createSlice({
             })
             .addCase(fetchEmployees.fulfilled, (state, action) => {
                 state.loading = false;
-                state.employees = action.payload;
+
+                const currentEmployees = new Map(
+                    state.employees.map(employee => [employee.id, employee]),
+                );
+
+                const apiEmployees = action.payload
+                    .filter(
+                        employee => !state.deletedEmployeeIds.includes(employee.id),
+                    )
+                    .map(employee => currentEmployees.get(employee.id) ?? employee);
+
+                const apiIds = new Set(action.payload.map(employee => employee.id));
+
+                const locallyAddedEmployees = state.employees.filter(
+                    employee =>
+                        !apiIds.has(employee.id) &&
+                        !state.deletedEmployeeIds.includes(employee.id),
+                );
+
+                state.employees = [...locallyAddedEmployees, ...apiEmployees];
             })
             .addCase(fetchEmployees.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload ?? 'Unable to fetch employees';
             });
 
-        // ── 2. ADD EMPLOYEE ─────────────────────────────────────────
+        // ADD EMPLOYEE
         builder
             .addCase(addEmployee.pending, state => {
                 state.loading = true;
@@ -50,15 +107,63 @@ const employeeSlice = createSlice({
             })
             .addCase(addEmployee.fulfilled, (state, action) => {
                 state.loading = false;
-                // ✅ Pushes the new employee to the END of the list
-                state.employees.push(action.payload);
+                state.employees.unshift(action.payload);
             })
             .addCase(addEmployee.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload ?? 'Unable to add employee';
             });
-    }, // 👈 Notice the extra closing bracket from your original code is fixed here
+
+        // EDIT EMPLOYEE
+        builder
+            .addCase(editEmployee.pending, state => {
+                state.loading = true;
+                state.error = null;
+            })
+            .addCase(editEmployee.fulfilled, (state, action) => {
+                state.loading = false;
+
+                const index = state.employees.findIndex(
+                    employee => employee.id === action.payload.id,
+                );
+
+                if (index !== -1) {
+                    state.employees[index] = action.payload;
+                }
+            })
+            .addCase(editEmployee.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.payload ?? 'Unable to update employee';
+            });
+
+        // DELETE EMPLOYEE
+        builder
+            .addCase(removeEmployee.pending, state => {
+                state.loading = true;
+                state.error = null;
+            })
+            .addCase(removeEmployee.fulfilled, (state, action) => {
+                state.loading = false;
+
+                if (!state.deletedEmployeeIds.includes(action.payload)) {
+                    state.deletedEmployeeIds.push(action.payload);
+                }
+
+                state.employees = state.employees.filter(
+                    employee => employee.id !== action.payload,
+                );
+            })
+            .addCase(removeEmployee.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.payload ?? 'Unable to delete employee';
+            });
+    },
 });
 
-// ✅ Export the reducer so Redux can use it in the store
+export const {
+    employeeAddedLocally,
+    employeeUpdatedLocally,
+    employeeDeletedLocally,
+} = employeeSlice.actions;
+
 export default employeeSlice.reducer;
