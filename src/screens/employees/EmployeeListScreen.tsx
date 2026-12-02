@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+
+import React, { useEffect, useState } from 'react';
+
 import {
     ActivityIndicator,
     FlatList,
@@ -8,121 +10,78 @@ import {
     TextInput,
     View,
 } from 'react-native';
-
-import axios from 'axios';
-
 import type { Employee } from '../../types/employee';
-import { getEmployees } from '../../services/employeeServices';
+
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
 import type { RootStackParamList } from '../../navigation/AppNavigator';
+
+import {
+    useAppDispatch,
+    useAppSelector,
+} from '../../hooks/reduxHooks';
+
+import { fetchEmployees } from '../../features/employees/employeeThunks';
+
+import {
+    employeeAddedLocally,
+    employeeUpdatedLocally,
+    employeeDeletedLocally,
+} from '../../features/employees/employeeSlice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EmployeeList'>;
 
 function EmployeeListScreen({ navigation, route }: Props) {
-    const [employees, setEmployees] = useState<Employee[]>([]);
-    const [loading, setLoading] = useState(true);
+    // Redux hooks
+    const dispatch = useAppDispatch();
+
+    // Read data from Redux store
+    const employees = useAppSelector(
+        state => state.employees.employees,
+    );
+
+    const loading = useAppSelector(
+        state => state.employees.loading,
+    );
+
+    const error = useAppSelector(
+        state => state.employees.error,
+    );
+
+    // Local UI states
     const [refreshing, setRefreshing] = useState(false);
-    const [error, setError] = useState('');
     const [search, setSearch] = useState('');
-    const [deletedEmployeeIds, setDeletedEmployeeIds] = useState<number[]>([]);
 
-    const loadEmployees = useCallback(async (isRefresh = false) => {
-        try {
-            setError('');
-
-            if (isRefresh) {
-                setRefreshing(true);
-            } else {
-                setLoading(true);
-            }
-
-            const data = await getEmployees();
-
-            setEmployees(currentEmployees => {
-                const currentById = new Map(
-                    currentEmployees.map(employee => [employee.id, employee]),
-                );
-
-                const visibleApiEmployees = data
-                    .filter(employee => !deletedEmployeeIds.includes(employee.id))
-                    .map(employee => currentById.get(employee.id) ?? employee);
-
-                const apiIds = new Set(data.map(employee => employee.id));
-
-                const locallyAddedEmployees = currentEmployees.filter(
-                    employee =>
-                        !apiIds.has(employee.id) &&
-                        !deletedEmployeeIds.includes(employee.id),
-                );
-
-                return [...locallyAddedEmployees, ...visibleApiEmployees];
-            });
-        } catch (err) {
-            if (axios.isAxiosError(err)) {
-                console.log('Employee API error:', err.message);
-            }
-
-            setError('Unable to load employees. Please try again.');
-        } finally {
-            setLoading(false);
-            setRefreshing(false);
-        }
-    }, [deletedEmployeeIds]);
-
+    // Fetch employees when screen mounts
     useEffect(() => {
-        loadEmployees();
-    }, [loadEmployees]);
+        if (employees.length === 0) {
+            dispatch(fetchEmployees());
+        }
+    }, [dispatch, employees.length]);
 
+    // Handle Add, Edit and Delete navigation results
     useEffect(() => {
         const newEmployee = route.params?.newEmployee;
         const updatedEmployee = route.params?.updatedEmployee;
         const deletedEmployeeId = route.params?.deletedEmployeeId;
 
         if (deletedEmployeeId !== undefined) {
-            setDeletedEmployeeIds(current =>
-                current.includes(deletedEmployeeId)
-                    ? current
-                    : [...current, deletedEmployeeId],
-            );
-
-            setEmployees(currentEmployees =>
-                currentEmployees.filter(
-                    employee => employee.id !== deletedEmployeeId,
-                ),
-            );
+            dispatch(employeeDeletedLocally(deletedEmployeeId));
         }
 
         if (updatedEmployee) {
-            setEmployees(currentEmployees => {
-                const exists = currentEmployees.some(
-                    employee => employee.id === updatedEmployee.id,
-                );
-
-                if (exists) {
-                    return currentEmployees.map(employee =>
-                        employee.id === updatedEmployee.id
-                            ? updatedEmployee
-                            : employee,
-                    );
-                }
-
-                return [updatedEmployee, ...currentEmployees];
-            });
+            dispatch(employeeUpdatedLocally(updatedEmployee));
         }
 
         if (newEmployee) {
-            setEmployees(currentEmployees => {
-                const exists = currentEmployees.some(
-                    employee => employee.id === newEmployee.id,
-                );
-
-                return exists
-                    ? currentEmployees
-                    : [newEmployee, ...currentEmployees];
-            });
+            dispatch(employeeAddedLocally(newEmployee));
         }
 
-        if (newEmployee || updatedEmployee || deletedEmployeeId !== undefined) {
+        if (
+            newEmployee ||
+            updatedEmployee ||
+            deletedEmployeeId !== undefined
+        ) {
             setSearch('');
 
             navigation.setParams({
@@ -134,17 +93,24 @@ function EmployeeListScreen({ navigation, route }: Props) {
     }, [
         route.params?.newEmployee,
         route.params?.updatedEmployee,
-        route.params?.deletedEmployeeId, // ✅ FIX 2: Fixed typo here
+        route.params?.deletedEmployeeId,
+        dispatch,
         navigation,
     ]);
 
+    // Search employees
     const query = search.trim().toLowerCase();
 
-    const filteredEmployees = employees.filter((employee) => {
+
+    const filteredEmployees = employees.filter((employee: Employee) => {
         const fullName =
             `${employee.firstName ?? ''} ${employee.lastName ?? ''}`.toLowerCase();
+
         const email = (employee.email ?? '').toLowerCase();
-        const department = (employee.company?.department ?? '').toLowerCase();
+
+        const department = (
+            employee.company?.department ?? ''
+        ).toLowerCase();
 
         return (
             fullName.includes(query) ||
@@ -153,8 +119,26 @@ function EmployeeListScreen({ navigation, route }: Props) {
         );
     });
 
-    // ── Loading screen ───────────────────────────────────────────
-    if (loading) {
+    // Pull to refresh
+    const handleRefresh = async () => {
+        setRefreshing(true);
+
+        try {
+            await dispatch(fetchEmployees()).unwrap();
+        } catch (err) {
+            console.log('Employee refresh failed:', err);
+        } finally {
+            setRefreshing(false);
+        }
+    };
+
+    // Retry API request
+    const handleRetry = () => {
+        dispatch(fetchEmployees());
+    };
+
+    // Loading screen
+    if (loading && employees.length === 0) {
         return (
             <View style={styles.center}>
                 <ActivityIndicator size="large" color="#2563EB" />
@@ -163,14 +147,15 @@ function EmployeeListScreen({ navigation, route }: Props) {
         );
     }
 
-    // ── Error screen ─────────────────────────────────────────────
-    if (error) {
+    // Error screen
+    if (error && employees.length === 0) {
         return (
             <View style={styles.center}>
                 <Text style={styles.error}>{error}</Text>
+
                 <Pressable
                     style={styles.retryButton}
-                    onPress={() => loadEmployees()}
+                    onPress={handleRetry}
                 >
                     <Text style={styles.retryText}>Try Again</Text>
                 </Pressable>
@@ -178,7 +163,7 @@ function EmployeeListScreen({ navigation, route }: Props) {
         );
     }
 
-    // ── Success screen ───────────────────────────────────────────
+    // Main screen
     return (
         <View style={styles.container}>
             <Pressable
@@ -187,10 +172,13 @@ function EmployeeListScreen({ navigation, route }: Props) {
             >
                 <Text style={styles.addButtonText}>+ Add Employee</Text>
             </Pressable>
+
             <View style={styles.header}>
                 <View>
                     <Text style={styles.head}>EMPLOYEE MANAGEMENT</Text>
+
                     <Text style={styles.heading}>Employees</Text>
+
                     <Text style={styles.subtitle}>
                         {filteredEmployees.length} of {employees.length} employees
                     </Text>
@@ -205,6 +193,7 @@ function EmployeeListScreen({ navigation, route }: Props) {
 
             <View style={styles.searchBox}>
                 <Text style={styles.searchIcon}>⌕</Text>
+
                 <TextInput
                     style={styles.searchInput}
                     placeholder="Search name, email, department"
@@ -229,9 +218,9 @@ function EmployeeListScreen({ navigation, route }: Props) {
 
             <FlatList
                 data={filteredEmployees}
-                keyExtractor={(item) => String(item.id)}
+                keyExtractor={item => String(item.id)}
                 refreshing={refreshing}
-                onRefresh={() => loadEmployees(true)}
+                onRefresh={handleRefresh}
                 contentContainerStyle={styles.list}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => {
@@ -245,10 +234,14 @@ function EmployeeListScreen({ navigation, route }: Props) {
                                 pressed && styles.cardPressed,
                             ]}
                             onPress={() =>
-                                navigation.navigate('EmployeeDetails', { employee: item })
+                                navigation.navigate('EmployeeDetails', {
+                                    employee: item,
+                                })
                             }
                             onLongPress={() =>
-                                navigation.navigate('EditEmployee', { employee: item })
+                                navigation.navigate('EditEmployee', {
+                                    employee: item,
+                                })
                             }
                             delayLongPress={500}
                         >
@@ -260,9 +253,11 @@ function EmployeeListScreen({ navigation, route }: Props) {
                                 <Text style={styles.name}>
                                     {item.firstName} {item.lastName}
                                 </Text>
+
                                 <Text style={styles.department}>
                                     {item.company?.department ?? '—'}
                                 </Text>
+
                                 <Text style={styles.email} numberOfLines={1}>
                                     {item.email}
                                 </Text>
@@ -275,6 +270,7 @@ function EmployeeListScreen({ navigation, route }: Props) {
                 ListEmptyComponent={
                     <View style={styles.empty}>
                         <Text style={styles.emptyTitle}>No employees found</Text>
+
                         <Text style={styles.muted}>
                             Try another name, email, or department.
                         </Text>
@@ -392,7 +388,7 @@ const styles = StyleSheet.create({
         borderColor: '#E9EEF5',
     },
     cardPressed: {
-        opacity: .8,
+        opacity: 0.8,
     },
     avatar: {
         width: 48,
@@ -444,7 +440,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
     error: {
-        color: '#DC2626', // ✅ FIX 3: Changed to red for errors
+        color: '#DC2626',
         textAlign: 'center',
     },
     retryButton: {
