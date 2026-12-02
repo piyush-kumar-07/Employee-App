@@ -13,15 +13,21 @@ import {
     View,
 } from 'react-native';
 
-type Props = NativeStackScreenProps<
-    RootStackParamList,
-    'AddEmployee'>;
-
-import { createEmployee } from '../../services/employeeServices';
-import type { CreateEmployeeInput } from '../../services/employeeServices';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/AppNavigator';
+
+import type { CreateEmployeeInput } from '../../services/employeeServices';
+import { useAppDispatch } from '../../hooks/reduxHooks';
+import { addEmployee } from '../../features/employees/employeeThunks';
+
+type Props = NativeStackScreenProps<
+    RootStackParamList,
+    'AddEmployee'
+>;
+
 function AddEmployeeScreen({ navigation }: Props) {
+    const dispatch = useAppDispatch();
+
     const [form, setForm] = useState<CreateEmployeeInput>({
         firstName: '',
         lastName: '',
@@ -43,10 +49,17 @@ function AddEmployeeScreen({ navigation }: Props) {
         }));
     };
 
-
     const handleSubmit = async () => {
-        const { firstName, lastName, email, phone, department, title } = form;
+        const {
+            firstName,
+            lastName,
+            email,
+            phone,
+            department,
+            title,
+        } = form;
 
+        // Required field validation
         if (
             !firstName.trim() ||
             !lastName.trim() ||
@@ -55,37 +68,55 @@ function AddEmployeeScreen({ navigation }: Props) {
             !department.trim() ||
             !title.trim()
         ) {
-            Alert.alert('Missing information', 'Please complete all fields.');
+            Alert.alert(
+                'Missing information',
+                'Please complete all fields.',
+            );
             return;
         }
 
+        // Email validation
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-            Alert.alert('Invalid email', 'Please enter a valid email address.');
+            Alert.alert(
+                'Invalid email',
+                'Please enter a valid email address.',
+            );
             return;
         }
 
         try {
             setLoading(true);
 
-            const created = await createEmployee({
-                ...form,
+            const employeeData: CreateEmployeeInput = {
                 firstName: firstName.trim(),
                 lastName: lastName.trim(),
                 email: email.trim(),
                 phone: phone.trim(),
                 department: department.trim(),
                 title: title.trim(),
-            });
+            };
 
-            navigation.navigate('EmployeeList', {
-                newEmployee: created,
-            });
+            // Dispatch Redux async thunk
+            const createdEmployee = await dispatch(
+                addEmployee(employeeData),
+            ).unwrap();
+
+            Alert.alert(
+                'Success',
+                'Employee created successfully.',
+            );
+
+            // Return to employee list
+            navigation.goBack();
+
         } catch (error) {
             console.log('Create employee error:', error);
 
             Alert.alert(
                 'Request failed',
-                'Unable to create the employee. Please try again.',
+                typeof error === 'string'
+                    ? error
+                    : 'Unable to create the employee. Please try again.',
             );
         } finally {
             setLoading(false);
@@ -100,6 +131,7 @@ function AddEmployeeScreen({ navigation }: Props) {
     ) => (
         <View style={styles.field} key={field}>
             <Text style={styles.label}>{label}</Text>
+
             <TextInput
                 style={styles.input}
                 value={form[field]}
@@ -116,9 +148,7 @@ function AddEmployeeScreen({ navigation }: Props) {
     return (
         <KeyboardAvoidingView
             style={styles.container}
-
             behavior="padding"
-
             keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 80}
         >
             <ScrollView
@@ -126,19 +156,42 @@ function AddEmployeeScreen({ navigation }: Props) {
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
             >
-
                 <Text style={styles.heading}>Add Employee</Text>
+
                 <Text style={styles.subtitle}>
                     Enter the employee's information below.
                 </Text>
 
                 <View style={styles.card}>
                     {renderField('First Name', 'firstName', 'Enter first name')}
+
                     {renderField('Last Name', 'lastName', 'Enter last name')}
-                    {renderField('Email Address', 'email', 'name@example.com', 'email-address')}
-                    {renderField('Phone Number', 'phone', 'Enter phone number', 'phone-pad')}
-                    {renderField('Department', 'department', 'e.g. Engineering')}
-                    {renderField('Job Title', 'title', 'e.g. Software Developer')}
+
+                    {renderField(
+                        'Email Address',
+                        'email',
+                        'name@example.com',
+                        'email-address',
+                    )}
+
+                    {renderField(
+                        'Phone Number',
+                        'phone',
+                        'Enter phone number',
+                        'phone-pad',
+                    )}
+
+                    {renderField(
+                        'Department',
+                        'department',
+                        'e.g. Engineering',
+                    )}
+
+                    {renderField(
+                        'Job Title',
+                        'title',
+                        'e.g. Software Developer',
+                    )}
 
                     <Pressable
                         style={({ pressed }) => [
@@ -152,7 +205,9 @@ function AddEmployeeScreen({ navigation }: Props) {
                         {loading ? (
                             <ActivityIndicator color="#FFFFFF" />
                         ) : (
-                            <Text style={styles.buttonText}>Create Employee</Text>
+                            <Text style={styles.buttonText}>
+                                Create Employee
+                            </Text>
                         )}
                     </Pressable>
                 </View>
