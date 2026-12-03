@@ -9,12 +9,14 @@ import {
     editEmployee,
     removeEmployee,
 } from './employeeThunks';
+import type { RootState } from '../../app/store';
 
 type EmployeeState = {
     employees: Employee[];
     loading: boolean;
     error: string | null;
     deletedEmployeeIds: number[];
+    locallyCreatedEmployeeIds: number[];
 };
 
 const initialState: EmployeeState = {
@@ -22,6 +24,7 @@ const initialState: EmployeeState = {
     loading: false,
     error: null,
     deletedEmployeeIds: [],
+    locallyCreatedEmployeeIds: [],
 };
 
 const employeeSlice = createSlice({
@@ -107,7 +110,10 @@ const employeeSlice = createSlice({
             })
             .addCase(addEmployee.fulfilled, (state, action) => {
                 state.loading = false;
+
                 state.employees.unshift(action.payload);
+
+                state.locallyCreatedEmployeeIds.push(action.payload.id);
             })
             .addCase(addEmployee.rejected, (state, action) => {
                 state.loading = false;
@@ -130,6 +136,13 @@ const employeeSlice = createSlice({
                 if (index !== -1) {
                     state.employees[index] = action.payload;
                 }
+
+                // Employee was successfully saved.
+                // It is no longer a locally pending edit.
+                state.locallyCreatedEmployeeIds =
+                    state.locallyCreatedEmployeeIds.filter(
+                        id => id !== action.payload.id,
+                    );
             })
             .addCase(editEmployee.rejected, (state, action) => {
                 state.loading = false;
