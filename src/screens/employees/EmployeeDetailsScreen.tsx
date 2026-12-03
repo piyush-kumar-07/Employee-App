@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import {
     View,
@@ -10,13 +11,22 @@ import {
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/AppNavigator';
-import { deleteEmployee } from '../../services/employeeServices';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'EmployeeDetails'>;
+import { useAppDispatch } from '../../hooks/reduxHooks';
+import { removeEmployee } from '../../features/employees/employeeThunks';
+
+type Props = NativeStackScreenProps<
+    RootStackParamList,
+    'EmployeeDetails'
+>;
 
 function EmployeeDetailsScreen({ route, navigation }: Props) {
     const { employee } = route.params;
+
+    const dispatch = useAppDispatch();
+
     const [menuVisible, setMenuVisible] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     const handleDelete = () => {
         Alert.alert(
@@ -32,18 +42,32 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                     style: 'destructive',
                     onPress: async () => {
                         try {
-                            await deleteEmployee(employee.id);
+                            setDeleting(true);
 
-                            navigation.navigate('EmployeeList', {
-                                deletedEmployeeId: employee.id,
-                            });
+                            // Dispatch Redux delete thunk
+                            await dispatch(
+                                removeEmployee(employee.id),
+                            ).unwrap();
+
+                            Alert.alert(
+                                'Success',
+                                'Employee deleted successfully.',
+                            );
+
+                            // Return to employee list
+                            navigation.goBack();
+
                         } catch (error) {
                             console.log('Delete employee error:', error);
 
                             Alert.alert(
                                 'Delete failed',
-                                'Unable to delete this employee. Please try again.',
+                                typeof error === 'string'
+                                    ? error
+                                    : 'Unable to delete this employee. Please try again.',
                             );
+                        } finally {
+                            setDeleting(false);
                         }
                     },
                 },
@@ -54,20 +78,17 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
     const initials =
         `${employee.firstName?.charAt(0) ?? ''}${employee.lastName?.charAt(0) ?? ''}`.toUpperCase();
 
-
-
     return (
         <ScrollView style={styles.container}>
 
-            {/* ✅ The menu is now safely inside the scroll view */}
             <View style={styles.menuContainer}>
                 <Pressable
                     style={styles.menuButton}
                     onPress={() => setMenuVisible(current => !current)}
+                    disabled={deleting}
                 >
                     <Text style={styles.menuDots}>⋮</Text>
                 </Pressable>
-
 
                 {menuVisible && (
                     <View style={styles.menuDropdown}>
@@ -75,10 +96,14 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                             style={styles.menuItem}
                             onPress={() => {
                                 setMenuVisible(false);
-                                navigation.navigate('EditEmployee', { employee });
+                                navigation.navigate('EditEmployee', {
+                                    employee,
+                                });
                             }}
                         >
-                            <Text style={styles.menuItemText}>Edit Employee</Text>
+                            <Text style={styles.menuItemText}>
+                                Edit Employee
+                            </Text>
                         </Pressable>
 
                         <Pressable
@@ -98,7 +123,9 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
 
             <View style={styles.profile}>
                 <View style={styles.avatar}>
-                    <Text style={styles.initials}>{initials || '?'}</Text>
+                    <Text style={styles.initials}>
+                        {initials || '?'}
+                    </Text>
                 </View>
 
                 <Text style={styles.name}>
@@ -114,29 +141,35 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
             </View>
 
             <View style={styles.card}>
-                <Text style={styles.sectionTitle}>Contact Information</Text>
+                <Text style={styles.sectionTitle}>
+                    Contact Information
+                </Text>
+
                 <Text style={styles.label}>Email</Text>
                 <Text style={styles.value}>{employee.email}</Text>
+
                 <Text style={styles.label}>Phone</Text>
                 <Text style={styles.value}>{employee.phone}</Text>
             </View>
 
             <View style={styles.card}>
-                <Text style={styles.sectionTitle}>Work Information</Text>
+                <Text style={styles.sectionTitle}>
+                    Work Information
+                </Text>
+
                 <Text style={styles.label}>Department</Text>
-                <Text style={styles.value}>{employee.company?.department ?? '—'}</Text>
+                <Text style={styles.value}>
+                    {employee.company?.department ?? '—'}
+                </Text>
+
                 <Text style={styles.label}>Job Title</Text>
-                <Text style={styles.value}>{employee.company?.title ?? 'Not provided'}</Text>
+                <Text style={styles.value}>
+                    {employee.company?.title ?? 'Not provided'}
+                </Text>
             </View>
 
-
-
-
         </ScrollView>
-
-
     );
-
 }
 
 const styles = StyleSheet.create({
@@ -148,7 +181,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-end',
         marginHorizontal: 20,
         marginTop: 10,
-        zIndex: 10, // ✅ FIX: Bumped zIndex so it stays above other elements
+        zIndex: 10,
     },
     menuButton: {
         width: 42,
