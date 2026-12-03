@@ -23,15 +23,10 @@ import {
 
 import { fetchEmployees } from '../../features/employees/employeeThunks';
 
-import {
-    employeeAddedLocally,
-    employeeUpdatedLocally,
-    employeeDeletedLocally,
-} from '../../features/employees/employeeSlice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EmployeeList'>;
 
-function EmployeeListScreen({ navigation, route }: Props) {
+function EmployeeListScreen({ navigation }: Props) {
     // Redux hooks
     const dispatch = useAppDispatch();
 
@@ -61,42 +56,10 @@ function EmployeeListScreen({ navigation, route }: Props) {
 
     // Handle Add, Edit and Delete navigation results
     useEffect(() => {
-        const newEmployee = route.params?.newEmployee;
-        const updatedEmployee = route.params?.updatedEmployee;
-        const deletedEmployeeId = route.params?.deletedEmployeeId;
-
-        if (deletedEmployeeId !== undefined) {
-            dispatch(employeeDeletedLocally(deletedEmployeeId));
+        if (employees.length === 0) {
+            dispatch(fetchEmployees());
         }
-
-        if (updatedEmployee) {
-            dispatch(employeeUpdatedLocally(updatedEmployee));
-        }
-
-        if (newEmployee) {
-            dispatch(employeeAddedLocally(newEmployee));
-        }
-
-        if (
-            newEmployee ||
-            updatedEmployee ||
-            deletedEmployeeId !== undefined
-        ) {
-            setSearch('');
-
-            navigation.setParams({
-                newEmployee: undefined,
-                updatedEmployee: undefined,
-                deletedEmployeeId: undefined,
-            });
-        }
-    }, [
-        route.params?.newEmployee,
-        route.params?.updatedEmployee,
-        route.params?.deletedEmployeeId,
-        dispatch,
-        navigation,
-    ]);
+    }, [dispatch, employees.length]);
 
     // Search employees
     const query = search.trim().toLowerCase();
