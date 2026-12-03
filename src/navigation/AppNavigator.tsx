@@ -11,11 +11,7 @@ import EditEmployeeScreen from '../screens/employees/EditEmployeeScreen';
 
 
 export type RootStackParamList = {
-    EmployeeList: {
-        newEmployee?: Employee;
-        updatedEmployee?: Employee;
-        deletedEmployeeId?: number;
-    } | undefined;
+    EmployeeList: undefined;
     AddEmployee: undefined;
     EmployeeDetails: { employee: Employee };
     EditEmployee: { employee: Employee };
