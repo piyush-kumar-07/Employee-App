@@ -15,10 +15,10 @@ import {
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/AppNavigator';
-import {
-    updateEmployee,
-    type CreateEmployeeInput,
-} from '../../services/employeeServices';
+
+import type { CreateEmployeeInput } from '../../services/employeeServices';
+import { useAppDispatch } from '../../hooks/reduxHooks';
+import { editEmployee } from '../../features/employees/employeeThunks';
 
 type Props = NativeStackScreenProps<
     RootStackParamList,
@@ -27,6 +27,8 @@ type Props = NativeStackScreenProps<
 
 function EditEmployeeScreen({ navigation, route }: Props) {
     const { employee } = route.params;
+
+    const dispatch = useAppDispatch();
 
     const [form, setForm] = useState<CreateEmployeeInput>({
         firstName: employee.firstName ?? '',
@@ -57,6 +59,7 @@ function EditEmployeeScreen({ navigation, route }: Props) {
         const department = form.department.trim();
         const title = form.title.trim();
 
+        // Required field validation
         if (
             !firstName ||
             !lastName ||
@@ -72,6 +75,7 @@ function EditEmployeeScreen({ navigation, route }: Props) {
             return;
         }
 
+        // Email validation
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             Alert.alert(
                 'Invalid email',
@@ -92,20 +96,30 @@ function EditEmployeeScreen({ navigation, route }: Props) {
         try {
             setLoading(true);
 
-            const updatedEmployee = await updateEmployee(
-                employee.id,
-                updatedInput,
+            // Dispatch Redux async thunk
+            await dispatch(
+                editEmployee({
+                    id: employee.id,
+                    employee: updatedInput,
+                }),
+            ).unwrap();
+
+            Alert.alert(
+                'Success',
+                'Employee updated successfully.',
             );
 
-            navigation.navigate('EmployeeList', {
-                updatedEmployee,
-            });
+            // Return to employee list
+            navigation.goBack();
+
         } catch (error) {
             console.log('Update employee error:', error);
 
             Alert.alert(
                 'Update failed',
-                'Unable to update the employee. Please try again.',
+                typeof error === 'string'
+                    ? error
+                    : 'Unable to update the employee. Please try again.',
             );
         } finally {
             setLoading(false);
@@ -152,21 +166,34 @@ function EditEmployeeScreen({ navigation, route }: Props) {
 
                 <View style={styles.card}>
                     {renderField('First Name', 'firstName', 'Enter first name')}
+
                     {renderField('Last Name', 'lastName', 'Enter last name')}
+
                     {renderField(
                         'Email Address',
                         'email',
                         'name@example.com',
                         'email-address',
                     )}
+
                     {renderField(
                         'Phone Number',
                         'phone',
                         'Enter phone number',
                         'phone-pad',
                     )}
-                    {renderField('Department', 'department', 'e.g. Engineering')}
-                    {renderField('Job Title', 'title', 'e.g. Software Developer')}
+
+                    {renderField(
+                        'Department',
+                        'department',
+                        'e.g. Engineering',
+                    )}
+
+                    {renderField(
+                        'Job Title',
+                        'title',
+                        'e.g. Software Developer',
+                    )}
 
                     <Pressable
                         style={({ pressed }) => [
@@ -180,7 +207,9 @@ function EditEmployeeScreen({ navigation, route }: Props) {
                         {loading ? (
                             <ActivityIndicator color="#FFFFFF" />
                         ) : (
-                            <Text style={styles.buttonText}>Save Changes</Text>
+                            <Text style={styles.buttonText}>
+                                Save Changes
+                            </Text>
                         )}
                     </Pressable>
                 </View>
@@ -256,3 +285,4 @@ const styles = StyleSheet.create({
 });
 
 export default EditEmployeeScreen;
+
