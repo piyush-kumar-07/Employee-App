@@ -13,8 +13,7 @@ import {
     View,
 } from 'react-native';
 
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { RootStackParamList } from '../../navigation/AppNavigator';
+import type { EmployeeListScreenProps } from '../../navigation/AppNavigator';
 
 import {
     useAppDispatch,
@@ -25,10 +24,7 @@ import { fetchEmployees } from '../../features/employees/employeeThunks';
 
 import type { Employee } from '../../types/employee';
 
-type Props = NativeStackScreenProps<
-    RootStackParamList,
-    'EmployeeList'
->;
+type Props = EmployeeListScreenProps;
 
 function EmployeeListScreen({ navigation }: Props) {
     const dispatch = useAppDispatch();
