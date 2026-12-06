@@ -51,25 +51,20 @@ function HomeScreen({ navigation }: HomeScreenProps) {
             <Text style={styles.sectionTitle}>Overview</Text>
 
             <View style={styles.statsRow}>
-                <View style={[styles.statCard, styles.employeeCard]}>
-                    <Text style={styles.statIcon}>♙</Text>
-                    <Text style={styles.statNumber}>
-                        {employees.length}
-                    </Text>
-                    <Text style={styles.statLabel}>
-                        Total Employees
-                    </Text>
-                </View>
-
                 <View style={[styles.statCard, styles.departmentCard]}>
-                    <Text style={styles.statIcon}>▦</Text>
-                    <Text style={styles.statNumber}>
+                    <Text style={styles.departmentIcon}>▦</Text>
+
+                    <Text style={styles.departmentNumber}>
                         {departments}
                     </Text>
-                    <Text style={styles.statLabel}>
+
+                    <Text style={styles.departmentLabel}>
                         Departments
                     </Text>
                 </View>
+
+
+
             </View>
 
             {/* Quick Actions */}
@@ -249,9 +244,41 @@ const styles = StyleSheet.create({
         backgroundColor: '#4338CA',
     },
     departmentCard: {
+        flex: 1,
+        minHeight: 145,
+        padding: 17,
+        borderRadius: 18,
         backgroundColor: '#FFFFFF',
         borderWidth: 1,
         borderColor: '#E2E8F0',
+        justifyContent: 'space-between',
+
+        // Shadow (Android + iOS)
+        elevation: 3,
+        shadowColor: '#000',
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+    },
+
+    departmentIcon: {
+        fontSize: 23,
+        color: '#4338CA',
+    },
+
+    departmentNumber: {
+        fontSize: 31,
+        fontWeight: '800',
+        color: '#172033',
+    },
+
+    departmentLabel: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: '#64748B',
     },
     statIcon: {
         fontSize: 23,
