@@ -16,6 +16,7 @@ import {
 } from '@react-navigation/bottom-tabs';
 
 import { Text } from 'react-native';
+import { fetchEmployees } from '../features/employees/employeeThunks';
 
 import EmployeeListScreen from '../screens/employees/EmployeeListScreen';
 import EmployeeDetailsScreen from '../screens/employees/EmployeeDetailsScreen';
@@ -26,6 +27,14 @@ import HomeScreen from '../screens/HomeScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 
 import type { Employee } from '../types/employee';
+
+import { useEffect } from 'react';
+
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+    useAppDispatch,
+    useAppSelector,
+} from '../hooks/reduxHooks';
 
 export type MainTabParamList = {
     Home: undefined;
@@ -44,6 +53,25 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function MainTabs() {
+    const insets = useSafeAreaInsets();
+
+    const dispatch = useAppDispatch();
+
+    const employees = useAppSelector(
+        state => state.employees.employees,
+    );
+
+    const loading = useAppSelector(
+        state => state.employees.loading,
+    );
+
+    // Fetch employees when the tab navigator mounts
+    useEffect(() => {
+        if (employees.length === 0 && !loading) {
+            dispatch(fetchEmployees());
+        }
+    }, [dispatch, employees.length, loading]);
+
     return (
         <Tab.Navigator
             initialRouteName="Home"
@@ -52,8 +80,8 @@ function MainTabs() {
                 tabBarActiveTintColor: '#4338CA',
                 tabBarInactiveTintColor: '#94A3B8',
                 tabBarStyle: {
-                    height: 65,
-                    paddingBottom: 9,
+                    height: 60 + insets.bottom,
+                    paddingBottom: Math.max(insets.bottom, 8),
                     paddingTop: 7,
                     backgroundColor: '#FFFFFF',
                     borderTopColor: '#E8ECF3',
@@ -100,7 +128,6 @@ function MainTabs() {
         </Tab.Navigator>
     );
 }
-
 function AppNavigator() {
     return (
         <NavigationContainer>
@@ -158,4 +185,4 @@ export type HomeScreenProps = CompositeScreenProps<
     NativeStackScreenProps<RootStackParamList>
 >;
 
-export default AppNavigator;
+export default AppNavigator
