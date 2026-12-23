@@ -10,11 +10,13 @@ import {
 
 import { useAppSelector } from '../hooks/reduxHooks';
 import type { HomeScreenProps } from '../navigation/AppNavigator';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 function HomeScreen({ navigation }: HomeScreenProps) {
     const employees = useAppSelector(
         state => state.employees.employees,
     );
+    const insets = useSafeAreaInsets();
 
     const departments = useMemo(() => {
         return new Set(
@@ -29,7 +31,10 @@ function HomeScreen({ navigation }: HomeScreenProps) {
     return (
         <ScrollView
             style={styles.container}
-            contentContainerStyle={styles.content}
+            contentContainerStyle={[
+                styles.content,
+                { paddingTop: insets.top + 12 },
+            ]}
             showsVerticalScrollIndicator={false}
         >
             {/* Header */}

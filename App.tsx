@@ -19,3 +19,6 @@ export default App;
 
 // {npx tsc --noEmit}  used to check for type error 
 //  withput actually compiling 
+//git add and for specific file , git add  {file name}
+// git commit -m "..."
+//git push origin main

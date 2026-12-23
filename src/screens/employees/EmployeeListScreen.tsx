@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 
 import type { EmployeeListScreenProps } from '../../navigation/AppNavigator';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
     useAppDispatch,
@@ -29,6 +30,8 @@ type Props = EmployeeListScreenProps;
 function EmployeeListScreen({ navigation }: Props) {
     const dispatch = useAppDispatch();
 
+    const insets = useSafeAreaInsets();
+
     // Redux state
     const employees = useAppSelector(
         state => state.employees.employees,
@@ -41,6 +44,7 @@ function EmployeeListScreen({ navigation }: Props) {
     const error = useAppSelector(
         state => state.employees.error,
     );
+
 
     // Local UI state
     const [refreshing, setRefreshing] = useState(false);
@@ -65,16 +69,12 @@ function EmployeeListScreen({ navigation }: Props) {
             'hardwareBackPress',
             handleBackPress,
         );
+        const insets = useSafeAreaInsets();
 
         return () => subscription.remove();
     }, [search, selectedDepartment]);
 
-    // Fetch employees
-    useEffect(() => {
-        if (employees.length === 0) {
-            dispatch(fetchEmployees());
-        }
-    }, [dispatch, employees.length]);
+
 
     // Unique departments
     const departments = useMemo(() => {
@@ -234,7 +234,10 @@ function EmployeeListScreen({ navigation }: Props) {
                 refreshing={refreshing}
                 onRefresh={handleRefresh}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.listContent}
+                contentContainerStyle={[styles.listContent,
+                { paddingTop: insets.top + 12 },
+
+                ]}
 
                 ListHeaderComponent={
                     <View>
