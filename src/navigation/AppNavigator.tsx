@@ -15,7 +15,7 @@ import {
     BottomTabScreenProps,
 } from '@react-navigation/bottom-tabs';
 
-import { Text } from 'react-native';
+import { View, Text } from 'react-native';
 import { fetchEmployees } from '../features/employees/employeeThunks';
 
 import EmployeeListScreen from '../screens/employees/EmployeeListScreen';
@@ -27,6 +27,7 @@ import HomeScreen from '../screens/HomeScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 
 import type { Employee } from '../types/employee';
+
 
 import { useEffect } from 'react';
 
@@ -73,24 +74,39 @@ function MainTabs() {
     }, [dispatch, employees.length, loading]);
 
     return (
+
         <Tab.Navigator
             initialRouteName="Home"
             detachInactiveScreens={false}
             screenOptions={{
                 headerShown: false,
+
                 tabBarActiveTintColor: '#4338CA',
                 tabBarInactiveTintColor: '#94A3B8',
+
                 tabBarStyle: {
-                    height: 60 + insets.bottom,
-                    paddingBottom: Math.max(insets.bottom, 8),
-                    paddingTop: 7,
+                    height: 52 + insets.bottom,
+                    paddingTop: 4,
+                    paddingBottom: Math.max(insets.bottom, 4),
                     backgroundColor: '#FFFFFF',
-                    borderTopColor: '#E8ECF3',
-                    elevation: 10,
+                    borderTopWidth: 1,
+                    borderTopColor: '#EEF0F5',
+                    elevation: 12,
                 },
+
+                tabBarItemStyle: {
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                },
+
                 tabBarLabelStyle: {
                     fontSize: 11,
-                    fontWeight: '600',
+                    fontWeight: '700',
+                    marginTop: 3,
+                },
+
+                tabBarIconStyle: {
+                    marginTop: 2,
                 },
             }}
         >
@@ -99,8 +115,19 @@ function MainTabs() {
                 component={HomeScreen}
                 options={{
                     tabBarLabel: 'Home',
-                    tabBarIcon: ({ color }) => (
-                        <Text style={{ color, fontSize: 21 }}>⌂</Text>
+                    tabBarIcon: ({ focused, color }) => (
+                        <View
+                            style={{
+                                width: 48,
+                                height: 30,
+                                borderRadius: 12,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                backgroundColor: focused ? '#EEF2FF' : 'transparent',
+                            }}
+                        >
+                            <Text style={{ color, fontSize: 21 }}>⌂</Text>
+                        </View>
                     ),
                 }}
             />
@@ -110,8 +137,19 @@ function MainTabs() {
                 component={EmployeeListScreen}
                 options={{
                     tabBarLabel: 'Employees',
-                    tabBarIcon: ({ color }) => (
-                        <Text style={{ color, fontSize: 21 }}>♙</Text>
+                    tabBarIcon: ({ focused, color }) => (
+                        <View
+                            style={{
+                                width: 48,
+                                height: 30,
+                                borderRadius: 12,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                backgroundColor: focused ? '#EEF2FF' : 'transparent',
+                            }}
+                        >
+                            <Text style={{ color, fontSize: 21 }}>♙</Text>
+                        </View>
                     ),
                 }}
             />
@@ -121,12 +159,24 @@ function MainTabs() {
                 component={SettingsScreen}
                 options={{
                     tabBarLabel: 'Settings',
-                    tabBarIcon: ({ color }) => (
-                        <Text style={{ color, fontSize: 20 }}>⚙</Text>
+                    tabBarIcon: ({ focused, color }) => (
+                        <View
+                            style={{
+                                width: 48,
+                                height: 30,
+                                borderRadius: 12,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                backgroundColor: focused ? '#EEF2FF' : 'transparent',
+                            }}
+                        >
+                            <Text style={{ color, fontSize: 20 }}>⚙</Text>
+                        </View>
                     ),
                 }}
             />
         </Tab.Navigator>
+
     );
 }
 function AppNavigator() {
