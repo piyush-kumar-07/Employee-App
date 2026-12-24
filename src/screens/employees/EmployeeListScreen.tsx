@@ -1,9 +1,8 @@
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 
 import {
     ActivityIndicator,
-    BackHandler,
     FlatList,
     Pressable,
     ScrollView,
@@ -50,29 +49,6 @@ function EmployeeListScreen({ navigation }: Props) {
     const [refreshing, setRefreshing] = useState(false);
     const [search, setSearch] = useState('');
     const [selectedDepartment, setSelectedDepartment] = useState('All');
-    useEffect(() => {
-        const handleBackPress = () => {
-            if (search.length > 0) {
-                setSearch('');
-                return true;
-            }
-
-            if (selectedDepartment !== 'All') {
-                setSelectedDepartment('All');
-                return true;
-            }
-
-            return false;
-        };
-
-        const subscription = BackHandler.addEventListener(
-            'hardwareBackPress',
-            handleBackPress,
-        );
-        const insets = useSafeAreaInsets();
-
-        return () => subscription.remove();
-    }, [search, selectedDepartment]);
 
 
 
@@ -234,10 +210,7 @@ function EmployeeListScreen({ navigation }: Props) {
                 refreshing={refreshing}
                 onRefresh={handleRefresh}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={[styles.listContent,
-                { paddingTop: insets.top + 12 },
-
-                ]}
+                contentContainerStyle={styles.listContent}
 
                 ListHeaderComponent={
                     <View>

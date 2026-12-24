@@ -31,10 +31,7 @@ function HomeScreen({ navigation }: HomeScreenProps) {
     return (
         <ScrollView
             style={styles.container}
-            contentContainerStyle={[
-                styles.content,
-                { paddingTop: insets.top + 12 },
-            ]}
+            contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
         >
             {/* Header */}

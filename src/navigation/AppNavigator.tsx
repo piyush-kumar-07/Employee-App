@@ -75,6 +75,7 @@ function MainTabs() {
     return (
         <Tab.Navigator
             initialRouteName="Home"
+            detachInactiveScreens={false}
             screenOptions={{
                 headerShown: false,
                 tabBarActiveTintColor: '#4338CA',
