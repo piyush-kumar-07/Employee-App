@@ -13,7 +13,6 @@ import {
 } from 'react-native';
 
 import type { EmployeeListScreenProps } from '../../navigation/AppNavigator';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
     useAppDispatch,
@@ -29,8 +28,6 @@ type Props = EmployeeListScreenProps;
 function EmployeeListScreen({ navigation }: Props) {
     const dispatch = useAppDispatch();
 
-    const insets = useSafeAreaInsets();
-
     // Redux state
     const employees = useAppSelector(
         state => state.employees.employees,
@@ -44,13 +41,10 @@ function EmployeeListScreen({ navigation }: Props) {
         state => state.employees.error,
     );
 
-
     // Local UI state
     const [refreshing, setRefreshing] = useState(false);
     const [search, setSearch] = useState('');
     const [selectedDepartment, setSelectedDepartment] = useState('All');
-
-
 
     // Unique departments
     const departments = useMemo(() => {
@@ -63,7 +57,7 @@ function EmployeeListScreen({ navigation }: Props) {
         return ['All', ...Array.from(new Set(uniqueDepartments))];
     }, [employees]);
 
-    // Dashboard statistics
+    // Statistics
     const totalEmployees = employees.length;
     const totalDepartments = departments.length - 1;
 
@@ -73,12 +67,13 @@ function EmployeeListScreen({ navigation }: Props) {
 
         return employees.filter((employee: Employee) => {
             const fullName =
-                `${employee.firstName ?? ''} ${employee.lastName ?? ''}`.toLowerCase();
+                `${employee.firstName ?? ''} ${employee.lastName ?? ''}`
+                    .toLowerCase();
 
             const email = (employee.email ?? '').toLowerCase();
 
             const department =
-                (employee.company?.department ?? '').toLowerCase();
+                (employee.company?.department ?? '').toLowerCase().trim();
 
             const matchesSearch =
                 fullName.includes(query) ||
@@ -87,7 +82,7 @@ function EmployeeListScreen({ navigation }: Props) {
 
             const matchesDepartment =
                 selectedDepartment === 'All' ||
-                employee.company?.department === selectedDepartment;
+                department === selectedDepartment.toLowerCase();
 
             return matchesSearch && matchesDepartment;
         });
@@ -115,7 +110,8 @@ function EmployeeListScreen({ navigation }: Props) {
     if (loading && employees.length === 0) {
         return (
             <View style={styles.center}>
-                <ActivityIndicator size="large" color="#4F46E5" />
+                <ActivityIndicator size="large" color="#4338CA" />
+
                 <Text style={styles.stateText}>
                     Loading employees...
                 </Text>
@@ -150,7 +146,8 @@ function EmployeeListScreen({ navigation }: Props) {
     // Employee card
     const renderEmployee = ({ item }: { item: Employee }) => {
         const initials =
-            `${item.firstName?.charAt(0) ?? ''}${item.lastName?.charAt(0) ?? ''}`.toUpperCase();
+            `${item.firstName?.charAt(0) ?? ''}${item.lastName?.charAt(0) ?? ''}`
+                .toUpperCase();
 
         return (
             <Pressable
@@ -169,6 +166,7 @@ function EmployeeListScreen({ navigation }: Props) {
                     })
                 }
                 delayLongPress={500}
+                accessibilityRole="button"
             >
                 <View style={styles.avatar}>
                     <Text style={styles.avatarText}>
@@ -177,11 +175,11 @@ function EmployeeListScreen({ navigation }: Props) {
                 </View>
 
                 <View style={styles.employeeInfo}>
-                    <Text style={styles.employeeName}>
+                    <Text style={styles.employeeName} numberOfLines={1}>
                         {item.firstName} {item.lastName}
                     </Text>
 
-                    <Text style={styles.jobTitle}>
+                    <Text style={styles.jobTitle} numberOfLines={1}>
                         {item.company?.title ?? 'Employee'}
                     </Text>
 
@@ -211,18 +209,19 @@ function EmployeeListScreen({ navigation }: Props) {
                 onRefresh={handleRefresh}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.listContent}
+                keyboardShouldPersistTaps="handled"
 
                 ListHeaderComponent={
                     <View>
-                        {/* Dashboard header */}
+                        {/* Header */}
                         <View style={styles.topHeader}>
-                            <View>
+                            <View style={styles.headerContent}>
                                 <Text style={styles.welcomeText}>
                                     EMPLOYEE MANAGEMENT
                                 </Text>
 
                                 <Text style={styles.heading}>
-                                    Dashboard
+                                    Employees
                                 </Text>
 
                                 <Text style={styles.subtitle}>
@@ -238,32 +237,32 @@ function EmployeeListScreen({ navigation }: Props) {
                         </View>
 
                         {/* Statistics */}
+                        <Text style={styles.overviewTitle}>
+                            Overview
+                        </Text>
+
                         <View style={styles.statsContainer}>
                             <View style={[styles.statCard, styles.primaryStat]}>
-                                <Text style={styles.statLabel}>
-                                    Total Employees
-                                </Text>
+                                <Text style={styles.statIcon}>♙</Text>
 
                                 <Text style={styles.primaryStatValue}>
                                     {totalEmployees}
                                 </Text>
 
-                                <Text style={styles.statDescription}>
-                                    Registered employees
+                                <Text style={styles.statLabel}>
+                                    Employees
                                 </Text>
                             </View>
 
                             <View style={[styles.statCard, styles.secondaryStat]}>
-                                <Text style={styles.statLabel}>
-                                    Departments
-                                </Text>
+                                <Text style={styles.departmentIcon}>▦</Text>
 
                                 <Text style={styles.secondaryStatValue}>
                                     {totalDepartments}
                                 </Text>
 
-                                <Text style={styles.statDescription}>
-                                    Active departments in directory
+                                <Text style={styles.secondaryStatLabel}>
+                                    Departments
                                 </Text>
                             </View>
                         </View>
@@ -272,7 +271,7 @@ function EmployeeListScreen({ navigation }: Props) {
                         <View style={styles.sectionHeader}>
                             <View>
                                 <Text style={styles.sectionTitle}>
-                                    Employees
+                                    Employee Directory
                                 </Text>
 
                                 <Text style={styles.sectionSubtitle}>
@@ -281,10 +280,14 @@ function EmployeeListScreen({ navigation }: Props) {
                             </View>
 
                             <Pressable
-                                style={styles.addButton}
+                                style={({ pressed }) => [
+                                    styles.addButton,
+                                    pressed && styles.buttonPressed,
+                                ]}
                                 onPress={() =>
                                     navigation.navigate('AddEmployee')
                                 }
+                                accessibilityRole="button"
                             >
                                 <Text style={styles.addButtonText}>
                                     + Add
@@ -318,9 +321,15 @@ function EmployeeListScreen({ navigation }: Props) {
                         </View>
 
                         {/* Department filters */}
-                        <Text style={styles.filterHeading}>
-                            Filter by department
-                        </Text>
+                        <View style={styles.filterHeader}>
+                            <Text style={styles.filterHeading}>
+                                Filter by department
+                            </Text>
+
+                            <Text style={styles.filterCount}>
+                                {departments.length - 1} available
+                            </Text>
+                        </View>
 
                         <ScrollView
                             horizontal
@@ -341,6 +350,8 @@ function EmployeeListScreen({ navigation }: Props) {
                                         onPress={() =>
                                             setSelectedDepartment(department)
                                         }
+                                        accessibilityRole="button"
+                                        accessibilityState={{ selected }}
                                     >
                                         <Text
                                             style={[
@@ -355,10 +366,10 @@ function EmployeeListScreen({ navigation }: Props) {
                             })}
                         </ScrollView>
 
-                        {/* List heading */}
+                        {/* Results heading */}
                         <View style={styles.listHeading}>
                             <Text style={styles.listTitle}>
-                                Employee Directory
+                                All Employees
                             </Text>
 
                             <Text style={styles.listCount}>
@@ -408,31 +419,37 @@ const styles = StyleSheet.create({
     },
 
     listContent: {
-        paddingHorizontal: 18,
-        paddingTop: 20,
+        paddingHorizontal: 20,
+        paddingTop: 12,
         paddingBottom: 30,
         flexGrow: 1,
     },
 
+    // Header
     topHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 24,
+        marginBottom: 29,
+    },
+
+    headerContent: {
+        flex: 1,
     },
 
     welcomeText: {
         color: '#64748B',
-        fontSize: 10,
-        fontWeight: '700',
-        letterSpacing: 1.4,
+        fontSize: 11,
+        fontWeight: '800',
+        letterSpacing: 1.3,
         marginBottom: 7,
     },
 
     heading: {
         color: '#172033',
-        fontSize: 29,
+        fontSize: 30,
         fontWeight: '800',
+        letterSpacing: -0.6,
     },
 
     subtitle: {
@@ -442,33 +459,40 @@ const styles = StyleSheet.create({
     },
 
     profileAvatar: {
-        width: 48,
-        height: 48,
-        borderRadius: 16,
-        backgroundColor: '#E0E7FF',
+        width: 58,
+        height: 58,
+        borderRadius: 19,
+        backgroundColor: '#E6E9FF',
         alignItems: 'center',
         justifyContent: 'center',
-        borderWidth: 1,
-        borderColor: '#C7D2FE',
+        marginLeft: 10,
     },
 
     profileInitial: {
         color: '#4338CA',
-        fontSize: 15,
+        fontSize: 17,
         fontWeight: '800',
+    },
+
+    // Statistics
+    overviewTitle: {
+        color: '#172033',
+        fontSize: 19,
+        fontWeight: '800',
+        marginBottom: 15,
     },
 
     statsContainer: {
         flexDirection: 'row',
-        gap: 12,
-        marginBottom: 30,
+        gap: 13,
+        marginBottom: 32,
     },
 
     statCard: {
         flex: 1,
-        minHeight: 125,
-        borderRadius: 18,
-        padding: 16,
+        minHeight: 120,
+        borderRadius: 19,
+        padding: 17,
         justifyContent: 'space-between',
     },
 
@@ -479,56 +503,76 @@ const styles = StyleSheet.create({
     secondaryStat: {
         backgroundColor: '#FFFFFF',
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: '#E8ECF3',
+        elevation: 2,
+        shadowColor: '#000000',
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.05,
+        shadowRadius: 5,
     },
 
-    statLabel: {
-        fontSize: 12,
-        fontWeight: '600',
-        color: '#64748B',
+    statIcon: {
+        fontSize: 24,
+        color: '#FFFFFF',
+    },
+
+    departmentIcon: {
+        fontSize: 24,
+        color: '#4338CA',
     },
 
     primaryStatValue: {
-        fontSize: 31,
+        fontSize: 32,
         fontWeight: '800',
         color: '#FFFFFF',
     },
 
     secondaryStatValue: {
-        fontSize: 31,
+        fontSize: 32,
         fontWeight: '800',
         color: '#172033',
     },
 
-    statDescription: {
-        fontSize: 10,
-        color: '#94A3B8',
+    statLabel: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: '#FFFFFF',
     },
 
+    secondaryStatLabel: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: '#64748B',
+    },
+
+    // Employee section
     sectionHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 16,
+        marginBottom: 18,
     },
 
     sectionTitle: {
-        fontSize: 21,
+        fontSize: 20,
         fontWeight: '800',
         color: '#172033',
     },
 
     sectionSubtitle: {
-        color: '#64748B',
+        color: '#94A3B8',
         fontSize: 12,
-        marginTop: 4,
+        marginTop: 5,
     },
 
     addButton: {
         backgroundColor: '#4338CA',
         paddingHorizontal: 17,
         paddingVertical: 11,
-        borderRadius: 11,
+        borderRadius: 12,
     },
 
     addButtonText: {
@@ -537,35 +581,42 @@ const styles = StyleSheet.create({
         fontSize: 13,
     },
 
+    buttonPressed: {
+        opacity: 0.8,
+        transform: [{ scale: 0.97 }],
+    },
+
+    // Search
     searchBox: {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: '#FFFFFF',
-        borderRadius: 14,
+        borderRadius: 15,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
-        paddingHorizontal: 14,
-        marginBottom: 21,
+        borderColor: '#E8ECF3',
+        paddingHorizontal: 15,
+        marginBottom: 22,
+        minHeight: 54,
     },
 
     searchIcon: {
         color: '#64748B',
-        fontSize: 24,
+        fontSize: 25,
         marginRight: 10,
     },
 
     searchInput: {
         flex: 1,
-        minHeight: 50,
+        minHeight: 52,
         fontSize: 14,
         color: '#172033',
     },
 
     clearButton: {
-        width: 25,
-        height: 25,
+        width: 26,
+        height: 26,
         borderRadius: 13,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: '#EEF0F5',
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -577,23 +628,35 @@ const styles = StyleSheet.create({
         lineHeight: 22,
     },
 
+    // Filters
+    filterHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 12,
+    },
+
     filterHeading: {
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: '700',
-        color: '#64748B',
-        marginBottom: 11,
+        color: '#475569',
+    },
+
+    filterCount: {
+        color: '#94A3B8',
+        fontSize: 11,
     },
 
     filterContainer: {
         gap: 9,
-        paddingBottom: 22,
+        paddingBottom: 24,
     },
 
     filterChip: {
         backgroundColor: '#FFFFFF',
         paddingHorizontal: 16,
-        paddingVertical: 9,
-        borderRadius: 20,
+        paddingVertical: 10,
+        borderRadius: 22,
         borderWidth: 1,
         borderColor: '#E2E8F0',
     },
@@ -613,25 +676,27 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
     },
 
+    // List heading
     listHeading: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 14,
+        marginBottom: 15,
     },
 
     listTitle: {
         color: '#172033',
-        fontSize: 16,
+        fontSize: 17,
         fontWeight: '800',
     },
 
     listCount: {
         color: '#94A3B8',
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: '600',
     },
 
+    // Employee card
     employeeCard: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -641,17 +706,26 @@ const styles = StyleSheet.create({
         marginBottom: 12,
         borderWidth: 1,
         borderColor: '#E8ECF3',
+        elevation: 1,
+        shadowColor: '#000000',
+        shadowOffset: {
+            width: 0,
+            height: 1,
+        },
+        shadowOpacity: 0.04,
+        shadowRadius: 4,
     },
 
     cardPressed: {
         opacity: 0.75,
+        transform: [{ scale: 0.985 }],
     },
 
     avatar: {
-        width: 50,
-        height: 50,
+        width: 51,
+        height: 51,
         borderRadius: 16,
-        backgroundColor: '#E0E7FF',
+        backgroundColor: '#EEF0FF',
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: 13,
@@ -659,7 +733,7 @@ const styles = StyleSheet.create({
 
     avatarText: {
         color: '#4338CA',
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: '800',
     },
 
@@ -688,10 +762,10 @@ const styles = StyleSheet.create({
     departmentBadge: {
         alignSelf: 'flex-start',
         backgroundColor: '#EEF2FF',
-        borderRadius: 6,
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        marginTop: 7,
+        borderRadius: 7,
+        paddingHorizontal: 9,
+        paddingVertical: 5,
+        marginTop: 8,
     },
 
     departmentText: {
@@ -702,10 +776,11 @@ const styles = StyleSheet.create({
 
     chevron: {
         color: '#94A3B8',
-        fontSize: 25,
+        fontSize: 26,
         marginLeft: 8,
     },
 
+    // Loading and error states
     center: {
         flex: 1,
         justifyContent: 'center',
@@ -740,6 +815,7 @@ const styles = StyleSheet.create({
         fontWeight: '700',
     },
 
+    // Empty state
     emptyContainer: {
         alignItems: 'center',
         paddingVertical: 35,
