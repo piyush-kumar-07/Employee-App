@@ -10,13 +10,11 @@ import {
 
 import { useAppSelector } from '../hooks/reduxHooks';
 import type { HomeScreenProps } from '../navigation/AppNavigator';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 function HomeScreen({ navigation }: HomeScreenProps) {
     const employees = useAppSelector(
         state => state.employees.employees,
     );
-    const insets = useSafeAreaInsets();
 
     const departments = useMemo(() => {
         return new Set(
@@ -36,9 +34,15 @@ function HomeScreen({ navigation }: HomeScreenProps) {
         >
             {/* Header */}
             <View style={styles.header}>
-                <View>
-                    <Text style={styles.greeting}>WELCOME BACK 👋</Text>
-                    <Text style={styles.heading}>Dashboard</Text>
+                <View style={styles.headerContent}>
+                    <Text style={styles.greeting}>
+                        WELCOME BACK 👋
+                    </Text>
+
+                    <Text style={styles.heading}>
+                        Dashboard
+                    </Text>
+
                     <Text style={styles.subtitle}>
                         Here's what's happening today.
                     </Text>
@@ -53,7 +57,18 @@ function HomeScreen({ navigation }: HomeScreenProps) {
             <Text style={styles.sectionTitle}>Overview</Text>
 
             <View style={styles.statsRow}>
-                <View style={[styles.statCard, styles.departmentCard]}>
+                <View style={styles.statCard}>
+                    <Text style={styles.statIcon}>♙</Text>
+
+                    <Text style={styles.statNumber}>
+                        {employees.length}
+                    </Text>
+
+                    <Text style={styles.statLabel}>
+                        Employees
+                    </Text>
+                </View>
+                <View style={styles.departmentCard}>
                     <Text style={styles.departmentIcon}>▦</Text>
 
                     <Text style={styles.departmentNumber}>
@@ -64,18 +79,21 @@ function HomeScreen({ navigation }: HomeScreenProps) {
                         Departments
                     </Text>
                 </View>
-
-
-
             </View>
 
             {/* Quick Actions */}
-            <Text style={styles.sectionTitle}>Quick Actions</Text>
+            <Text style={styles.sectionTitle}>
+                Quick Actions
+            </Text>
 
             <View style={styles.actionsContainer}>
                 <Pressable
-                    style={styles.actionCard}
+                    style={({ pressed }) => [
+                        styles.actionCard,
+                        pressed && styles.pressed,
+                    ]}
                     onPress={() => navigation.navigate('AddEmployee')}
+                    accessibilityRole="button"
                 >
                     <View style={[styles.actionIcon, styles.addIcon]}>
                         <Text style={styles.actionIconText}>＋</Text>
@@ -85,6 +103,7 @@ function HomeScreen({ navigation }: HomeScreenProps) {
                         <Text style={styles.actionTitle}>
                             Add Employee
                         </Text>
+
                         <Text style={styles.actionSubtitle}>
                             Register a new employee
                         </Text>
@@ -94,8 +113,12 @@ function HomeScreen({ navigation }: HomeScreenProps) {
                 </Pressable>
 
                 <Pressable
-                    style={styles.actionCard}
+                    style={({ pressed }) => [
+                        styles.actionCard,
+                        pressed && styles.pressed,
+                    ]}
                     onPress={() => navigation.navigate('Employees')}
+                    accessibilityRole="button"
                 >
                     <View style={[styles.actionIcon, styles.viewIcon]}>
                         <Text style={styles.actionIconText}>☷</Text>
@@ -105,6 +128,7 @@ function HomeScreen({ navigation }: HomeScreenProps) {
                         <Text style={styles.actionTitle}>
                             Employee Directory
                         </Text>
+
                         <Text style={styles.actionSubtitle}>
                             View and manage employees
                         </Text>
@@ -120,6 +144,7 @@ function HomeScreen({ navigation }: HomeScreenProps) {
                     <Text style={styles.sectionTitle}>
                         Recent Employees
                     </Text>
+
                     <Text style={styles.recentSubtitle}>
                         Your employee directory
                     </Text>
@@ -127,6 +152,8 @@ function HomeScreen({ navigation }: HomeScreenProps) {
 
                 <Pressable
                     onPress={() => navigation.navigate('Employees')}
+                    hitSlop={10}
+                    accessibilityRole="button"
                 >
                     <Text style={styles.seeAll}>See All →</Text>
                 </Pressable>
@@ -141,12 +168,16 @@ function HomeScreen({ navigation }: HomeScreenProps) {
                     return (
                         <Pressable
                             key={employee.id}
-                            style={styles.employeeRow}
+                            style={({ pressed }) => [
+                                styles.employeeRow,
+                                pressed && styles.pressed,
+                            ]}
                             onPress={() =>
                                 navigation.navigate('EmployeeDetails', {
                                     employee,
                                 })
                             }
+                            accessibilityRole="button"
                         >
                             <View style={styles.employeeAvatar}>
                                 <Text style={styles.employeeAvatarText}>
@@ -158,7 +189,11 @@ function HomeScreen({ navigation }: HomeScreenProps) {
                                 <Text style={styles.employeeName}>
                                     {employee.firstName} {employee.lastName}
                                 </Text>
-                                <Text style={styles.employeeRole}>
+
+                                <Text
+                                    style={styles.employeeRole}
+                                    numberOfLines={1}
+                                >
                                     {employee.company?.title ?? 'Employee'}
                                 </Text>
                             </View>
@@ -183,231 +218,294 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#F5F7FB',
     },
+
     content: {
-        padding: 20,
+        paddingHorizontal: 20,
+        paddingTop: 12,
         paddingBottom: 30,
     },
+
+    // Header
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 30,
+        marginBottom: 32,
         marginTop: 12,
     },
+
+    headerContent: {
+        flex: 1,
+    },
+
     greeting: {
         color: '#64748B',
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: '800',
-        letterSpacing: 1.3,
+        letterSpacing: 1.4,
     },
+
     heading: {
         color: '#172033',
-        fontSize: 29,
+        fontSize: 30,
         fontWeight: '800',
         marginTop: 7,
+        letterSpacing: -0.7,
     },
+
     subtitle: {
         color: '#64748B',
         fontSize: 13,
         marginTop: 5,
     },
+
     avatar: {
-        width: 49,
-        height: 49,
-        borderRadius: 16,
-        backgroundColor: '#E0E7FF',
+        width: 58,
+        height: 58,
+        borderRadius: 19,
+        backgroundColor: '#E6E9FF',
         alignItems: 'center',
         justifyContent: 'center',
+        marginLeft: 10,
     },
+
     avatarText: {
         color: '#4338CA',
-        fontSize: 15,
+        fontSize: 17,
         fontWeight: '800',
     },
+
+    // Overview
     sectionTitle: {
         color: '#172033',
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '800',
-        marginBottom: 15,
+        marginBottom: 16,
     },
+
     statsRow: {
+        marginBottom: 32,
+    },
+    statRow: {
         flexDirection: 'row',
-        gap: 13,
-        marginBottom: 29,
+        gap: 12,
+        marginBottom: 32,
     },
     statCard: {
         flex: 1,
-        minHeight: 145,
+        minHeight: 155,
         padding: 17,
         borderRadius: 18,
-        justifyContent: 'space-between',
-    },
-    employeeCard: {
         backgroundColor: '#4338CA',
-    },
-    departmentCard: {
-        flex: 1,
-        minHeight: 145,
-        padding: 17,
-        borderRadius: 18,
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
-        borderColor: '#E2E8F0',
         justifyContent: 'space-between',
+    },
+    statIcon: {
+        fontSize: 34,
+        color: '#FFFFFF',
+    },
+    statNumber: {
+        fontSize: 32,
+        fontWeight: '800',
+        color: '#FFFFFF',
+    },
+    statLabel: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: '#FFFFFF',
 
-        // Shadow (Android + iOS)
+
+    },
+
+    departmentCard: {
+        backgroundColor: '#FFFFFF',
+        minHeight: 155,
+        padding: 20,
+        borderRadius: 20,
+        justifyContent: 'space-between',
+        borderWidth: 1,
+        borderColor: '#E8ECF3',
         elevation: 3,
-        shadowColor: '#000',
+        shadowColor: '#000000',
         shadowOffset: {
             width: 0,
             height: 2,
         },
         shadowOpacity: 0.06,
-        shadowRadius: 6,
+        shadowRadius: 7,
     },
 
     departmentIcon: {
-        fontSize: 23,
+        fontSize: 25,
         color: '#4338CA',
     },
 
     departmentNumber: {
-        fontSize: 31,
+        fontSize: 34,
         fontWeight: '800',
         color: '#172033',
+        marginTop: 12,
     },
 
     departmentLabel: {
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: '600',
         color: '#64748B',
+        marginTop: 5,
     },
-    statIcon: {
-        fontSize: 23,
-        color: '#FFFFFF',
-    },
-    statNumber: {
-        fontSize: 31,
-        fontWeight: '800',
-        color: '#FFFFFF',
-    },
-    statLabel: {
-        fontSize: 12,
-        fontWeight: '600',
-        color: '#FFFFFF',
-    },
+
+    // Quick Actions
     actionsContainer: {
-        gap: 12,
-        marginBottom: 29,
+        gap: 13,
+        marginBottom: 32,
     },
+
     actionCard: {
         backgroundColor: '#FFFFFF',
-        borderRadius: 15,
-        padding: 15,
+        borderRadius: 17,
+        minHeight: 91,
+        paddingHorizontal: 15,
+        paddingVertical: 14,
         flexDirection: 'row',
         alignItems: 'center',
         borderWidth: 1,
         borderColor: '#E8ECF3',
+        elevation: 1,
+        shadowColor: '#000000',
+        shadowOffset: {
+            width: 0,
+            height: 1,
+        },
+        shadowOpacity: 0.04,
+        shadowRadius: 4,
     },
+
     actionIcon: {
-        width: 45,
-        height: 45,
-        borderRadius: 13,
+        width: 54,
+        height: 54,
+        borderRadius: 16,
         alignItems: 'center',
         justifyContent: 'center',
     },
+
     addIcon: {
-        backgroundColor: '#E0E7FF',
+        backgroundColor: '#E8E9FF',
     },
+
     viewIcon: {
         backgroundColor: '#DCFCE7',
     },
+
     actionIconText: {
-        fontSize: 25,
+        fontSize: 30,
         color: '#4338CA',
-        fontWeight: '700',
+        fontWeight: '600',
     },
+
     actionInfo: {
         flex: 1,
-        marginLeft: 13,
+        marginLeft: 15,
     },
+
     actionTitle: {
         color: '#172033',
-        fontSize: 14,
+        fontSize: 15,
         fontWeight: '800',
     },
+
     actionSubtitle: {
         color: '#94A3B8',
-        fontSize: 11,
-        marginTop: 4,
+        fontSize: 12,
+        marginTop: 5,
     },
+
     arrow: {
         color: '#94A3B8',
-        fontSize: 25,
+        fontSize: 27,
         marginLeft: 8,
     },
+
+    // Recent Employees
     recentHeader: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginBottom: 14,
+        marginBottom: 17,
     },
+
     recentSubtitle: {
         color: '#94A3B8',
-        fontSize: 11,
+        fontSize: 12,
         marginTop: -9,
     },
+
     seeAll: {
         color: '#4338CA',
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: '700',
     },
+
     employeeRow: {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: '#FFFFFF',
-        padding: 13,
-        borderRadius: 14,
-        marginBottom: 10,
+        minHeight: 88,
+        paddingHorizontal: 14,
+        paddingVertical: 13,
+        borderRadius: 17,
+        marginBottom: 12,
         borderWidth: 1,
         borderColor: '#E8ECF3',
     },
+
     employeeAvatar: {
-        width: 43,
-        height: 43,
-        borderRadius: 13,
-        backgroundColor: '#EEF2FF',
+        width: 51,
+        height: 51,
+        borderRadius: 15,
+        backgroundColor: '#EEF0FF',
         alignItems: 'center',
         justifyContent: 'center',
     },
+
     employeeAvatarText: {
         color: '#4338CA',
-        fontSize: 13,
+        fontSize: 14,
         fontWeight: '800',
     },
+
     employeeInfo: {
         flex: 1,
-        marginLeft: 12,
+        marginLeft: 14,
     },
+
     employeeName: {
         color: '#172033',
-        fontSize: 13,
+        fontSize: 14,
         fontWeight: '800',
     },
+
     employeeRole: {
         color: '#94A3B8',
-        fontSize: 11,
-        marginTop: 4,
+        fontSize: 12,
+        marginTop: 5,
     },
+
     emptyCard: {
         backgroundColor: '#FFFFFF',
-        padding: 22,
-        borderRadius: 14,
+        padding: 24,
+        borderRadius: 16,
         alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#E8ECF3',
     },
+
     emptyText: {
         color: '#64748B',
         fontSize: 13,
+    },
+
+    pressed: {
+        opacity: 0.75,
+        transform: [{ scale: 0.985 }],
     },
 });
 
