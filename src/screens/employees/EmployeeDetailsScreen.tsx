@@ -1,4 +1,6 @@
+
 import React, { useState } from 'react';
+
 import {
     View,
     Text,
@@ -7,7 +9,6 @@ import {
     Pressable,
     Alert,
     ActivityIndicator,
-    Platform,
 } from 'react-native';
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -93,6 +94,35 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
             >
+                {/* Page Header */}
+                <View style={styles.pageHeader}>
+                    <View>
+                        <Text style={styles.headerLabel}>
+                            EMPLOYEE MANAGEMENT
+                        </Text>
+
+                        <Text style={styles.pageTitle}>
+                            Employee Details
+                        </Text>
+                    </View>
+
+                    <Pressable
+                        style={({ pressed }) => [
+                            styles.menuButton,
+                            pressed && styles.menuButtonPressed,
+                        ]}
+                        onPress={() =>
+                            setMenuVisible(current => !current)
+                        }
+                        disabled={deleting}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel="Employee options"
+                    >
+                        <Text style={styles.menuButtonText}>⋮</Text>
+                    </Pressable>
+                </View>
+
                 {/* Profile Card */}
                 <View style={styles.profileCard}>
                     <View style={styles.profileTop}>
@@ -103,11 +133,11 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                         </View>
 
                         <View style={styles.profileIdentity}>
-                            <Text style={styles.name} numberOfLines={1}>
+                            <Text style={styles.name}>
                                 {fullName}
                             </Text>
 
-                            <Text style={styles.jobTitle} numberOfLines={1}>
+                            <Text style={styles.jobTitle}>
                                 {jobTitle}
                             </Text>
 
@@ -122,8 +152,13 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                     <View style={styles.profileDivider} />
 
                     <View style={styles.idContainer}>
-                        <Text style={styles.idLabel}>EMPLOYEE ID</Text>
-                        <Text style={styles.idValue}>#{employee.id}</Text>
+                        <Text style={styles.idLabel}>
+                            EMPLOYEE ID
+                        </Text>
+
+                        <Text style={styles.idValue}>
+                            #{employee.id}
+                        </Text>
                     </View>
 
                     {/* Actions */}
@@ -135,6 +170,7 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                             ]}
                             onPress={handleEdit}
                             disabled={deleting}
+                            accessibilityRole="button"
                         >
                             <Text style={styles.editButtonText}>
                                 Edit Employee
@@ -148,6 +184,7 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                             ]}
                             onPress={handleDelete}
                             disabled={deleting}
+                            accessibilityRole="button"
                         >
                             {deleting ? (
                                 <ActivityIndicator
@@ -167,13 +204,16 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                 <View style={styles.sectionCard}>
                     <View style={styles.sectionHeader}>
                         <View style={styles.sectionIcon}>
-                            <Text style={styles.sectionIconText}>✉</Text>
+                            <Text style={styles.sectionIconText}>
+                                ✉
+                            </Text>
                         </View>
 
                         <View style={styles.sectionHeaderText}>
                             <Text style={styles.sectionTitle}>
                                 Contact Information
                             </Text>
+
                             <Text style={styles.sectionSubtitle}>
                                 Employee contact details
                             </Text>
@@ -181,11 +221,16 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                     </View>
 
                     <View style={styles.infoRow}>
-                        <Text style={styles.infoIcon}>✉</Text>
+                        <View style={styles.infoIconBox}>
+                            <Text style={styles.infoIcon}>✉</Text>
+                        </View>
 
                         <View style={styles.infoContent}>
-                            <Text style={styles.infoLabel}>Email Address</Text>
-                            <Text style={styles.infoValue} numberOfLines={1}>
+                            <Text style={styles.infoLabel}>
+                                Email Address
+                            </Text>
+
+                            <Text style={styles.infoValue}>
                                 {employee.email || 'Not provided'}
                             </Text>
                         </View>
@@ -194,11 +239,16 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                     <View style={styles.infoDivider} />
 
                     <View style={styles.infoRow}>
-                        <Text style={styles.infoIcon}>☎</Text>
+                        <View style={styles.infoIconBox}>
+                            <Text style={styles.infoIcon}>☎</Text>
+                        </View>
 
                         <View style={styles.infoContent}>
-                            <Text style={styles.infoLabel}>Phone Number</Text>
-                            <Text style={styles.infoValue} numberOfLines={1}>
+                            <Text style={styles.infoLabel}>
+                                Phone Number
+                            </Text>
+
+                            <Text style={styles.infoValue}>
                                 {employee.phone || 'Not provided'}
                             </Text>
                         </View>
@@ -209,12 +259,7 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                 <View style={styles.sectionCard}>
                     <View style={styles.sectionHeader}>
                         <View style={[styles.sectionIcon, styles.workIcon]}>
-                            <Text
-                                style={[
-                                    styles.sectionIconText,
-                                    styles.workIconText,
-                                ]}
-                            >
+                            <Text style={[styles.sectionIconText, styles.workIconText]}>
                                 ▦
                             </Text>
                         </View>
@@ -223,38 +268,45 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                             <Text style={styles.sectionTitle}>
                                 Work Information
                             </Text>
+
                             <Text style={styles.sectionSubtitle}>
                                 Employee role and department
                             </Text>
                         </View>
                     </View>
 
-                    <View style={styles.workInfoRow}>
-                        <View style={styles.workInfoItem}>
-                            <Text style={styles.infoLabel}>Department</Text>
-                            <Text style={styles.infoValue} numberOfLines={1}>
-                                {department}
-                            </Text>
-                        </View>
+                    <View style={styles.workInfoItem}>
+                        <Text style={styles.infoLabel}>
+                            Department
+                        </Text>
 
-                        <View style={styles.workInfoItem}>
-                            <Text style={styles.infoLabel}>Job Title</Text>
-                            <Text style={styles.infoValue} numberOfLines={1}>
-                                {jobTitle}
-                            </Text>
-                        </View>
+                        <Text style={styles.infoValue}>
+                            {department}
+                        </Text>
+                    </View>
 
-                        <View
-                            style={[
-                                styles.workInfoItem,
-                                styles.workInfoItemLast,
-                            ]}
-                        >
-                            <Text style={styles.infoLabel}>Employee ID</Text>
-                            <Text style={styles.infoValue}>
-                                #{employee.id}
-                            </Text>
-                        </View>
+                    <View style={styles.workInfoDivider} />
+
+                    <View style={styles.workInfoItem}>
+                        <Text style={styles.infoLabel}>
+                            Job Title
+                        </Text>
+
+                        <Text style={styles.infoValue}>
+                            {jobTitle}
+                        </Text>
+                    </View>
+
+                    <View style={styles.workInfoDivider} />
+
+                    <View style={styles.workInfoItem}>
+                        <Text style={styles.infoLabel}>
+                            Employee ID
+                        </Text>
+
+                        <Text style={styles.infoValue}>
+                            #{employee.id}
+                        </Text>
                     </View>
                 </View>
 
@@ -263,7 +315,7 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                 </Text>
             </ScrollView>
 
-            {/* Three-dot menu */}
+            {/* Menu Overlay */}
             {menuVisible && (
                 <Pressable
                     style={styles.menuOverlay}
@@ -298,18 +350,6 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                     </View>
                 </Pressable>
             )}
-
-            <Pressable
-                style={({ pressed }) => [
-                    styles.menuButton,
-                    pressed && styles.menuButtonPressed,
-                ]}
-                onPress={() => setMenuVisible(current => !current)}
-                disabled={deleting}
-                hitSlop={8}
-            >
-                <Text style={styles.menuButtonText}>⋮</Text>
-            </Pressable>
         </View>
     );
 }
@@ -321,21 +361,77 @@ const styles = StyleSheet.create({
     },
 
     scrollContent: {
-        padding: 18,
-        paddingBottom: 40,
+        paddingHorizontal: 20,
+        paddingTop: 14,
+        paddingBottom: 35,
+    },
+
+    // Page Header
+    pageHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 23,
+    },
+
+    headerLabel: {
+        color: '#64748B',
+        fontSize: 10,
+        fontWeight: '800',
+        letterSpacing: 1.3,
+        marginBottom: 6,
+    },
+
+    pageTitle: {
+        color: '#172033',
+        fontSize: 25,
+        fontWeight: '800',
+    },
+
+    menuButton: {
+        width: 43,
+        height: 43,
+        borderRadius: 14,
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#E8ECF3',
+        alignItems: 'center',
+        justifyContent: 'center',
+        elevation: 2,
+        shadowColor: '#000000',
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.05,
+        shadowRadius: 4,
+    },
+
+    menuButtonPressed: {
+        backgroundColor: '#EEF2FF',
+    },
+
+    menuButtonText: {
+        color: '#172033',
+        fontSize: 25,
+        fontWeight: '700',
+        lineHeight: 28,
     },
 
     // Profile
     profileCard: {
         backgroundColor: '#FFFFFF',
         borderRadius: 20,
-        padding: 18,
+        padding: 19,
         borderWidth: 1,
         borderColor: '#E8ECF3',
         marginBottom: 18,
         elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
+        shadowColor: '#000000',
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
         shadowOpacity: 0.04,
         shadowRadius: 6,
     },
@@ -346,10 +442,10 @@ const styles = StyleSheet.create({
     },
 
     avatar: {
-        width: 76,
-        height: 76,
+        width: 78,
+        height: 78,
         borderRadius: 24,
-        backgroundColor: '#E0E7FF',
+        backgroundColor: '#E6E9FF',
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -395,7 +491,7 @@ const styles = StyleSheet.create({
     profileDivider: {
         height: 1,
         backgroundColor: '#EEF0F5',
-        marginVertical: 17,
+        marginVertical: 18,
     },
 
     idContainer: {
@@ -418,17 +514,17 @@ const styles = StyleSheet.create({
         fontWeight: '800',
     },
 
-    // Action buttons
+    // Actions
     actionRow: {
         flexDirection: 'row',
-        gap: 10,
+        gap: 11,
     },
 
     editButton: {
         flex: 1,
         backgroundColor: '#4338CA',
-        paddingVertical: 13,
-        borderRadius: 11,
+        paddingVertical: 14,
+        borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -439,17 +535,17 @@ const styles = StyleSheet.create({
 
     editButtonText: {
         color: '#FFFFFF',
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: '700',
     },
 
     deleteButton: {
-        minWidth: 95,
+        minWidth: 100,
         backgroundColor: '#FEF2F2',
         borderWidth: 1,
         borderColor: '#FECACA',
-        paddingVertical: 13,
-        borderRadius: 11,
+        paddingVertical: 14,
+        borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -460,21 +556,24 @@ const styles = StyleSheet.create({
 
     deleteButtonText: {
         color: '#DC2626',
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: '700',
     },
 
-    // Information cards
+    // Information Cards
     sectionCard: {
         backgroundColor: '#FFFFFF',
-        borderRadius: 18,
+        borderRadius: 19,
         padding: 18,
         borderWidth: 1,
         borderColor: '#E8ECF3',
         marginBottom: 16,
         elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
+        shadowColor: '#000000',
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
         shadowOpacity: 0.04,
         shadowRadius: 6,
     },
@@ -482,7 +581,7 @@ const styles = StyleSheet.create({
     sectionHeader: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 18,
+        marginBottom: 19,
     },
 
     sectionHeaderText: {
@@ -490,13 +589,13 @@ const styles = StyleSheet.create({
     },
 
     sectionIcon: {
-        width: 42,
-        height: 42,
-        borderRadius: 12,
+        width: 44,
+        height: 44,
+        borderRadius: 13,
         backgroundColor: '#EEF2FF',
         alignItems: 'center',
         justifyContent: 'center',
-        marginRight: 12,
+        marginRight: 13,
     },
 
     workIcon: {
@@ -531,10 +630,19 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
     },
 
+    infoIconBox: {
+        width: 37,
+        height: 37,
+        borderRadius: 11,
+        backgroundColor: '#F1F5F9',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 12,
+    },
+
     infoIcon: {
-        fontSize: 17,
+        fontSize: 16,
         color: '#64748B',
-        width: 35,
     },
 
     infoContent: {
@@ -559,61 +667,23 @@ const styles = StyleSheet.create({
         marginVertical: 10,
     },
 
-    workInfoRow: {
-        gap: 17,
-    },
-
     workInfoItem: {
-        paddingBottom: 13,
-        borderBottomWidth: 1,
-        borderBottomColor: '#EEF0F5',
+        paddingVertical: 10,
     },
 
-    workInfoItemLast: {
-        paddingBottom: 0,
-        borderBottomWidth: 0,
+    workInfoDivider: {
+        height: 1,
+        backgroundColor: '#EEF0F5',
     },
 
     footerText: {
         color: '#94A3B8',
         fontSize: 10,
         textAlign: 'center',
-        marginTop: 8,
+        marginTop: 9,
     },
 
     // Menu
-    menuButton: {
-        position: 'absolute',
-        top: 12,
-        right: 20,
-        width: 39,
-        height: 39,
-        borderRadius: 12,
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
-        borderColor: '#E2E8F0',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 20,
-        elevation: 4,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.08,
-        shadowRadius: 4,
-    },
-
-    menuButtonPressed: {
-        backgroundColor: '#F1F5F9',
-    },
-
-    menuButtonText: {
-        color: '#172033',
-        fontSize: 25,
-        lineHeight: 28,
-        fontWeight: '700',
-        marginTop: Platform.OS === 'ios' ? -2 : 0,
-    },
-
     menuOverlay: {
         position: 'absolute',
         top: 0,
@@ -625,23 +695,26 @@ const styles = StyleSheet.create({
 
     menuDropdown: {
         position: 'absolute',
-        top: 57,
+        top: 66,
         right: 20,
         width: 175,
         backgroundColor: '#FFFFFF',
-        borderRadius: 12,
+        borderRadius: 13,
         borderWidth: 1,
         borderColor: '#E2E8F0',
         elevation: 8,
-        shadowColor: '#000',
+        shadowColor: '#000000',
         shadowOpacity: 0.12,
         shadowRadius: 8,
-        shadowOffset: { width: 0, height: 3 },
+        shadowOffset: {
+            width: 0,
+            height: 3,
+        },
     },
 
     menuItem: {
         paddingHorizontal: 15,
-        paddingVertical: 14,
+        paddingVertical: 15,
     },
 
     menuItemPressed: {
