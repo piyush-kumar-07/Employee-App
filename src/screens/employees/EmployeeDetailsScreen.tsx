@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import {
     View,
@@ -8,6 +7,7 @@ import {
     Pressable,
     Alert,
     ActivityIndicator,
+    Platform,
 } from 'react-native';
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -34,6 +34,9 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
     const initials =
         `${employee.firstName?.charAt(0) ?? ''}${employee.lastName?.charAt(0) ?? ''}`
             .toUpperCase();
+
+    const department = employee.company?.department ?? 'Unassigned';
+    const jobTitle = employee.company?.title ?? 'Employee';
 
     const handleEdit = () => {
         setMenuVisible(false);
@@ -100,17 +103,17 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                         </View>
 
                         <View style={styles.profileIdentity}>
-                            <Text style={styles.name}>
+                            <Text style={styles.name} numberOfLines={1}>
                                 {fullName}
                             </Text>
 
-                            <Text style={styles.jobTitle}>
-                                {employee.company?.title ?? 'Employee'}
+                            <Text style={styles.jobTitle} numberOfLines={1}>
+                                {jobTitle}
                             </Text>
 
                             <View style={styles.departmentBadge}>
                                 <Text style={styles.departmentBadgeText}>
-                                    {employee.company?.department ?? 'Unassigned'}
+                                    {department}
                                 </Text>
                             </View>
                         </View>
@@ -126,22 +129,31 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                     {/* Actions */}
                     <View style={styles.actionRow}>
                         <Pressable
-                            style={styles.editButton}
+                            style={({ pressed }) => [
+                                styles.editButton,
+                                pressed && styles.editButtonPressed,
+                            ]}
                             onPress={handleEdit}
                             disabled={deleting}
                         >
                             <Text style={styles.editButtonText}>
-                                ✎  Edit Employee
+                                Edit Employee
                             </Text>
                         </Pressable>
 
                         <Pressable
-                            style={styles.deleteButton}
+                            style={({ pressed }) => [
+                                styles.deleteButton,
+                                pressed && styles.deleteButtonPressed,
+                            ]}
                             onPress={handleDelete}
                             disabled={deleting}
                         >
                             {deleting ? (
-                                <ActivityIndicator color="#DC2626" />
+                                <ActivityIndicator
+                                    color="#DC2626"
+                                    size="small"
+                                />
                             ) : (
                                 <Text style={styles.deleteButtonText}>
                                     Delete
@@ -158,7 +170,7 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                             <Text style={styles.sectionIconText}>✉</Text>
                         </View>
 
-                        <View>
+                        <View style={styles.sectionHeaderText}>
                             <Text style={styles.sectionTitle}>
                                 Contact Information
                             </Text>
@@ -173,7 +185,7 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
 
                         <View style={styles.infoContent}>
                             <Text style={styles.infoLabel}>Email Address</Text>
-                            <Text style={styles.infoValue}>
+                            <Text style={styles.infoValue} numberOfLines={1}>
                                 {employee.email || 'Not provided'}
                             </Text>
                         </View>
@@ -186,7 +198,7 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
 
                         <View style={styles.infoContent}>
                             <Text style={styles.infoLabel}>Phone Number</Text>
-                            <Text style={styles.infoValue}>
+                            <Text style={styles.infoValue} numberOfLines={1}>
                                 {employee.phone || 'Not provided'}
                             </Text>
                         </View>
@@ -197,10 +209,17 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                 <View style={styles.sectionCard}>
                     <View style={styles.sectionHeader}>
                         <View style={[styles.sectionIcon, styles.workIcon]}>
-                            <Text style={styles.sectionIconText}>▦</Text>
+                            <Text
+                                style={[
+                                    styles.sectionIconText,
+                                    styles.workIconText,
+                                ]}
+                            >
+                                ▦
+                            </Text>
                         </View>
 
-                        <View>
+                        <View style={styles.sectionHeaderText}>
                             <Text style={styles.sectionTitle}>
                                 Work Information
                             </Text>
@@ -213,19 +232,24 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                     <View style={styles.workInfoRow}>
                         <View style={styles.workInfoItem}>
                             <Text style={styles.infoLabel}>Department</Text>
-                            <Text style={styles.infoValue}>
-                                {employee.company?.department ?? 'Not assigned'}
+                            <Text style={styles.infoValue} numberOfLines={1}>
+                                {department}
                             </Text>
                         </View>
 
                         <View style={styles.workInfoItem}>
                             <Text style={styles.infoLabel}>Job Title</Text>
-                            <Text style={styles.infoValue}>
-                                {employee.company?.title ?? 'Not provided'}
+                            <Text style={styles.infoValue} numberOfLines={1}>
+                                {jobTitle}
                             </Text>
                         </View>
 
-                        <View style={styles.workInfoItem}>
+                        <View
+                            style={[
+                                styles.workInfoItem,
+                                styles.workInfoItemLast,
+                            ]}
+                        >
                             <Text style={styles.infoLabel}>Employee ID</Text>
                             <Text style={styles.infoValue}>
                                 #{employee.id}
@@ -247,7 +271,10 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                 >
                     <View style={styles.menuDropdown}>
                         <Pressable
-                            style={styles.menuItem}
+                            style={({ pressed }) => [
+                                styles.menuItem,
+                                pressed && styles.menuItemPressed,
+                            ]}
                             onPress={handleEdit}
                         >
                             <Text style={styles.menuItemText}>
@@ -258,7 +285,10 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
                         <View style={styles.menuDivider} />
 
                         <Pressable
-                            style={styles.menuItem}
+                            style={({ pressed }) => [
+                                styles.menuItem,
+                                pressed && styles.menuItemPressed,
+                            ]}
                             onPress={handleDelete}
                         >
                             <Text style={styles.menuDeleteText}>
@@ -270,9 +300,13 @@ function EmployeeDetailsScreen({ route, navigation }: Props) {
             )}
 
             <Pressable
-                style={styles.menuButton}
+                style={({ pressed }) => [
+                    styles.menuButton,
+                    pressed && styles.menuButtonPressed,
+                ]}
                 onPress={() => setMenuVisible(current => !current)}
                 disabled={deleting}
+                hitSlop={8}
             >
                 <Text style={styles.menuButtonText}>⋮</Text>
             </Pressable>
@@ -288,7 +322,7 @@ const styles = StyleSheet.create({
 
     scrollContent: {
         padding: 18,
-        paddingBottom: 35,
+        paddingBottom: 40,
     },
 
     // Profile
@@ -399,6 +433,10 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
 
+    editButtonPressed: {
+        backgroundColor: '#3730A3',
+    },
+
     editButtonText: {
         color: '#FFFFFF',
         fontSize: 12,
@@ -414,6 +452,10 @@ const styles = StyleSheet.create({
         borderRadius: 11,
         alignItems: 'center',
         justifyContent: 'center',
+    },
+
+    deleteButtonPressed: {
+        backgroundColor: '#FEE2E2',
     },
 
     deleteButtonText: {
@@ -443,6 +485,10 @@ const styles = StyleSheet.create({
         marginBottom: 18,
     },
 
+    sectionHeaderText: {
+        flex: 1,
+    },
+
     sectionIcon: {
         width: 42,
         height: 42,
@@ -461,6 +507,10 @@ const styles = StyleSheet.create({
         fontSize: 19,
         color: '#4338CA',
         fontWeight: '700',
+    },
+
+    workIconText: {
+        color: '#15803D',
     },
 
     sectionTitle: {
@@ -519,11 +569,16 @@ const styles = StyleSheet.create({
         borderBottomColor: '#EEF0F5',
     },
 
+    workInfoItemLast: {
+        paddingBottom: 0,
+        borderBottomWidth: 0,
+    },
+
     footerText: {
         color: '#94A3B8',
         fontSize: 10,
         textAlign: 'center',
-        marginTop: 5,
+        marginTop: 8,
     },
 
     // Menu
@@ -540,6 +595,15 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 20,
+        elevation: 4,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 4,
+    },
+
+    menuButtonPressed: {
+        backgroundColor: '#F1F5F9',
     },
 
     menuButtonText: {
@@ -547,6 +611,7 @@ const styles = StyleSheet.create({
         fontSize: 25,
         lineHeight: 28,
         fontWeight: '700',
+        marginTop: Platform.OS === 'ios' ? -2 : 0,
     },
 
     menuOverlay: {
@@ -577,6 +642,10 @@ const styles = StyleSheet.create({
     menuItem: {
         paddingHorizontal: 15,
         paddingVertical: 14,
+    },
+
+    menuItemPressed: {
+        backgroundColor: '#F8FAFC',
     },
 
     menuItemText: {
