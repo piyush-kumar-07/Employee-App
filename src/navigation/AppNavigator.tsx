@@ -1,8 +1,11 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
+
 import {
     NavigationContainer,
     CompositeScreenProps,
+    DefaultTheme,
+    DarkTheme,
 } from '@react-navigation/native';
 
 import {
@@ -16,6 +19,8 @@ import {
 } from '@react-navigation/bottom-tabs';
 
 import { View, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { fetchEmployees } from '../features/employees/employeeThunks';
 
 import EmployeeListScreen from '../screens/employees/EmployeeListScreen';
@@ -25,13 +30,10 @@ import EditEmployeeScreen from '../screens/employees/EditEmployeeScreen';
 
 import HomeScreen from '../screens/HomeScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import DepartmentsScreen from '../screens/DepartmentsScreen';
 
 import type { Employee } from '../types/employee';
 
-
-import { useEffect } from 'react';
-
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     useAppDispatch,
     useAppSelector,
@@ -48,6 +50,7 @@ export type RootStackParamList = {
     AddEmployee: undefined;
     EmployeeDetails: { employee: Employee };
     EditEmployee: { employee: Employee };
+    Departments: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -55,6 +58,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function MainTabs() {
     const insets = useSafeAreaInsets();
+    const isDarkMode = useAppSelector(state => state.theme.isDarkMode);
 
     const dispatch = useAppDispatch();
 
@@ -66,31 +70,36 @@ function MainTabs() {
         state => state.employees.loading,
     );
 
-    // Fetch employees when the tab navigator mounts
     useEffect(() => {
         if (employees.length === 0 && !loading) {
             dispatch(fetchEmployees());
         }
     }, [dispatch, employees.length, loading]);
 
-    return (
+    const colors = {
+        primary: isDarkMode ? '#A5B4FC' : '#4338CA',
+        inactive: isDarkMode ? '#94A3B8' : '#94A3B8',
+        background: isDarkMode ? '#111827' : '#FFFFFF',
+        border: isDarkMode ? '#374151' : '#EEF0F5',
+        activeBackground: isDarkMode ? '#312E81' : '#EEF2FF',
+    };
 
+    return (
         <Tab.Navigator
             initialRouteName="Home"
             detachInactiveScreens={false}
             screenOptions={{
                 headerShown: false,
-
-                tabBarActiveTintColor: '#4338CA',
-                tabBarInactiveTintColor: '#94A3B8',
+                tabBarActiveTintColor: colors.primary,
+                tabBarInactiveTintColor: colors.inactive,
 
                 tabBarStyle: {
                     height: 52 + insets.bottom,
                     paddingTop: 4,
                     paddingBottom: Math.max(insets.bottom, 4),
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: colors.background,
                     borderTopWidth: 1,
-                    borderTopColor: '#EEF0F5',
+                    borderTopColor: colors.border,
                     elevation: 12,
                 },
 
@@ -116,16 +125,16 @@ function MainTabs() {
                 options={{
                     tabBarLabel: 'Home',
                     tabBarIcon: ({ focused, color }) => (
-                        <View
-                            style={{
-                                width: 48,
-                                height: 30,
-                                borderRadius: 12,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                backgroundColor: focused ? '#EEF2FF' : 'transparent',
-                            }}
-                        >
+                        <View style={{
+                            width: 48,
+                            height: 30,
+                            borderRadius: 12,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: focused
+                                ? colors.activeBackground
+                                : 'transparent',
+                        }}>
                             <Text style={{ color, fontSize: 21 }}>⌂</Text>
                         </View>
                     ),
@@ -138,16 +147,16 @@ function MainTabs() {
                 options={{
                     tabBarLabel: 'Employees',
                     tabBarIcon: ({ focused, color }) => (
-                        <View
-                            style={{
-                                width: 48,
-                                height: 30,
-                                borderRadius: 12,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                backgroundColor: focused ? '#EEF2FF' : 'transparent',
-                            }}
-                        >
+                        <View style={{
+                            width: 48,
+                            height: 30,
+                            borderRadius: 12,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: focused
+                                ? colors.activeBackground
+                                : 'transparent',
+                        }}>
                             <Text style={{ color, fontSize: 21 }}>♙</Text>
                         </View>
                     ),
@@ -160,40 +169,50 @@ function MainTabs() {
                 options={{
                     tabBarLabel: 'Settings',
                     tabBarIcon: ({ focused, color }) => (
-                        <View
-                            style={{
-                                width: 48,
-                                height: 30,
-                                borderRadius: 12,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                backgroundColor: focused ? '#EEF2FF' : 'transparent',
-                            }}
-                        >
+                        <View style={{
+                            width: 48,
+                            height: 30,
+                            borderRadius: 12,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: focused
+                                ? colors.activeBackground
+                                : 'transparent',
+                        }}>
                             <Text style={{ color, fontSize: 20 }}>⚙</Text>
                         </View>
                     ),
                 }}
             />
         </Tab.Navigator>
-
     );
 }
+
 function AppNavigator() {
+    const isDarkMode = useAppSelector(
+        state => state.theme.isDarkMode,
+    );
+
+    const navigationTheme = isDarkMode ? DarkTheme : DefaultTheme;
+
+    const backgroundColor = isDarkMode ? '#111827' : '#F5F7FB';
+    const cardColor = isDarkMode ? '#1F2937' : '#FFFFFF';
+    const textColor = isDarkMode ? '#F9FAFB' : '#172033';
+
     return (
-        <NavigationContainer>
+        <NavigationContainer theme={navigationTheme}>
             <Stack.Navigator
                 initialRouteName="MainTabs"
                 screenOptions={{
                     headerStyle: {
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: cardColor,
                     },
-                    headerTintColor: '#172033',
+                    headerTintColor: textColor,
                     headerTitleStyle: {
                         fontWeight: '700',
                     },
                     contentStyle: {
-                        backgroundColor: '#F5F7FB',
+                        backgroundColor,
                     },
                     headerBackTitle: '',
                 }}
@@ -221,6 +240,12 @@ function AppNavigator() {
                     component={EditEmployeeScreen}
                     options={{ title: 'Edit Employee' }}
                 />
+
+                <Stack.Screen
+                    name="Departments"
+                    component={DepartmentsScreen}
+                    options={{ title: 'Departments' }}
+                />
             </Stack.Navigator>
         </NavigationContainer>
     );
@@ -236,4 +261,9 @@ export type HomeScreenProps = CompositeScreenProps<
     NativeStackScreenProps<RootStackParamList>
 >;
 
-export default AppNavigator
+export type SettingsScreenProps = CompositeScreenProps<
+    BottomTabScreenProps<MainTabParamList, 'Settings'>,
+    NativeStackScreenProps<RootStackParamList>
+>;
+
+export default AppNavigator;

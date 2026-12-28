@@ -6,90 +6,204 @@ import {
     StyleSheet,
     ScrollView,
     TouchableOpacity,
+    Switch,
 } from 'react-native';
 
-function SettingsScreen() {
+import { useAppDispatch, useAppSelector } from '../hooks/reduxHooks';
+import { toggleTheme } from '../features/theme/themeSlice';
+import type { SettingsScreenProps } from '../navigation/AppNavigator';
+
+function SettingsScreen({ navigation }: SettingsScreenProps) {
+    const dispatch = useAppDispatch();
+
+    const isDarkMode = useAppSelector(
+        state => state.theme.isDarkMode,
+    );
+
+    const colors = {
+        background: isDarkMode ? '#111827' : '#F5F7FB',
+        card: isDarkMode ? '#1F2937' : '#FFFFFF',
+        title: isDarkMode ? '#F9FAFB' : '#172033',
+        subtitle: isDarkMode ? '#9CA3AF' : '#64748B',
+        border: isDarkMode ? '#374151' : '#E8ECF3',
+        iconBackground: isDarkMode ? '#312E81' : '#EEF2FF',
+        primary: isDarkMode ? '#A5B4FC' : '#4338CA',
+    };
+
     return (
         <ScrollView
-            style={styles.container}
+            style={{ flex: 1, backgroundColor: colors.background }}
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
         >
-            {/* Header */}
             <View style={styles.header}>
                 <View>
-                    <Text style={styles.heading}>Settings</Text>
-                    <Text style={styles.subtitle}>
+                    <Text style={[styles.heading, { color: colors.title }]}>
+                        Settings
+                    </Text>
+                    <Text style={[styles.subtitle, { color: colors.subtitle }]}>
                         Manage your app preferences
                     </Text>
                 </View>
 
-                <View style={styles.headerIcon}>
-                    <Text style={styles.headerIconText}>⚙</Text>
+                <View style={[
+                    styles.headerIcon,
+                    { backgroundColor: colors.iconBackground },
+                ]}>
+                    <Text style={{ fontSize: 22 }}>⚙</Text>
                 </View>
             </View>
 
-            {/* Profile Card */}
-            <View style={styles.profileCard}>
+            {/* Profile */}
+            <View style={[
+                styles.profileCard,
+                { backgroundColor: colors.primary },
+            ]}>
                 <View style={styles.avatar}>
                     <Text style={styles.avatarText}>HR</Text>
                 </View>
 
-                <View style={styles.profileInfo}>
-                    <Text style={styles.profileName}>HR Administrator</Text>
-                    <Text style={styles.profileRole}>App Administrator</Text>
+                <View style={{ flex: 1, marginLeft: 14 }}>
+                    <Text style={styles.profileName}>
+                        HR Administrator
+                    </Text>
+                    <Text style={styles.profileRole}>
+                        App Administrator
+                    </Text>
                 </View>
-
-                <Text style={styles.profileArrow}>›</Text>
             </View>
 
-            {/* General Settings */}
-            <Text style={styles.sectionTitle}>GENERAL</Text>
+            {/* Appearance */}
+            <Text style={styles.sectionTitle}>APPEARANCE</Text>
 
-            <View style={styles.sectionCard}>
-                <SettingItem
-                    icon="👥"
-                    title="Employee Management"
-                    subtitle="Manage employee records"
-                />
-
-                <View style={styles.separator} />
-
-                <SettingItem
-                    icon="🏢"
-                    title="Departments"
-                    subtitle="View employee departments"
-                />
-            </View>
-
-            {/* App Information */}
-            <Text style={styles.sectionTitle}>APP INFORMATION</Text>
-
-            <View style={styles.sectionCard}>
-                <SettingItem
-                    icon="ℹ️"
-                    title="About Application"
-                    subtitle="Employee Management System"
-                />
-
-                <View style={styles.separator} />
-
+            <View style={[
+                styles.sectionCard,
+                { backgroundColor: colors.card, borderColor: colors.border },
+            ]}>
                 <View style={styles.settingItem}>
-                    <View style={styles.settingIcon}>
-                        <Text style={styles.settingIconText}>📱</Text>
+                    <View style={[
+                        styles.settingIcon,
+                        { backgroundColor: colors.iconBackground },
+                    ]}>
+                        <Text style={styles.iconText}>
+                            {isDarkMode ? '🌙' : '☀️'}
+                        </Text>
                     </View>
 
                     <View style={styles.settingInfo}>
-                        <Text style={styles.settingTitle}>App Version</Text>
-                        <Text style={styles.settingSubtitle}>Version 1.0.0</Text>
+                        <Text style={[styles.settingTitle, { color: colors.title }]}>
+                            Dark Mode
+                        </Text>
+                        <Text style={[styles.settingSubtitle, { color: colors.subtitle }]}>
+                            {isDarkMode ? 'Dark theme enabled' : 'Light theme enabled'}
+                        </Text>
+                    </View>
+
+                    <Switch
+                        value={isDarkMode}
+                        onValueChange={(value) => {
+                            if (value !== isDarkMode) {
+                                dispatch(toggleTheme());
+                            }
+                        }}
+                        trackColor={{
+                            false: '#CBD5E1',
+                            true: '#6366F1',
+                        }}
+                        thumbColor="#FFFFFF"
+                    />
+                </View>
+            </View>
+
+            {/* General */}
+            <Text style={styles.sectionTitle}>GENERAL</Text>
+
+            <View style={[
+                styles.sectionCard,
+                { backgroundColor: colors.card, borderColor: colors.border },
+            ]}>
+                <TouchableOpacity
+                    style={styles.settingItem}
+                    activeOpacity={0.7}
+                    onPress={() => navigation.navigate('Employees')}
+                >
+                    <View style={[
+                        styles.settingIcon,
+                        { backgroundColor: colors.iconBackground },
+                    ]}>
+                        <Text style={styles.iconText}>👥</Text>
+                    </View>
+
+                    <View style={styles.settingInfo}>
+                        <Text style={[styles.settingTitle, { color: colors.title }]}>
+                            Employee Management
+                        </Text>
+                        <Text style={[styles.settingSubtitle, { color: colors.subtitle }]}>
+                            View and manage employees
+                        </Text>
+                    </View>
+
+                    <Text style={[styles.arrow, { color: colors.subtitle }]}>›</Text>
+                </TouchableOpacity>
+
+                <View style={[styles.separator, { backgroundColor: colors.border }]} />
+
+                <TouchableOpacity
+                    style={styles.settingItem}
+                    activeOpacity={0.7}
+                    onPress={() => navigation.navigate('Departments')}
+                >
+                    <View style={[
+                        styles.settingIcon,
+                        { backgroundColor: colors.iconBackground },
+                    ]}>
+                        <Text style={styles.iconText}>🏢</Text>
+                    </View>
+
+                    <View style={styles.settingInfo}>
+                        <Text style={[styles.settingTitle, { color: colors.title }]}>
+                            Departments
+                        </Text>
+                        <Text style={[styles.settingSubtitle, { color: colors.subtitle }]}>
+                            View departments and employee counts
+                        </Text>
+                    </View>
+
+                    <Text style={[styles.arrow, { color: colors.subtitle }]}>›</Text>
+                </TouchableOpacity>
+            </View>
+
+            {/* App Info */}
+            <Text style={styles.sectionTitle}>APP INFORMATION</Text>
+
+            <View style={[
+                styles.sectionCard,
+                { backgroundColor: colors.card, borderColor: colors.border },
+            ]}>
+                <View style={styles.settingItem}>
+                    <View style={[
+                        styles.settingIcon,
+                        { backgroundColor: colors.iconBackground },
+                    ]}>
+                        <Text style={styles.iconText}>📱</Text>
+                    </View>
+
+                    <View style={styles.settingInfo}>
+                        <Text style={[styles.settingTitle, { color: colors.title }]}>
+                            App Version
+                        </Text>
+                        <Text style={[styles.settingSubtitle, { color: colors.subtitle }]}>
+                            Version 1.0.0
+                        </Text>
                     </View>
                 </View>
             </View>
 
-            {/* Footer */}
             <View style={styles.footer}>
-                <Text style={styles.footerTitle}>Employee Management</Text>
-                <Text style={styles.footerSubtitle}>
+                <Text style={[styles.footerTitle, { color: colors.subtitle }]}>
+                    Employee Management
+                </Text>
+                <Text style={[styles.footerSubtitle, { color: colors.subtitle }]}>
                     Built to simplify employee management.
                 </Text>
             </View>
@@ -97,37 +211,7 @@ function SettingsScreen() {
     );
 }
 
-type SettingItemProps = {
-    icon: string;
-    title: string;
-    subtitle: string;
-};
-
-function SettingItem({ icon, title, subtitle }: SettingItemProps) {
-    return (
-        <TouchableOpacity
-            style={styles.settingItem}
-            activeOpacity={0.7}
-        >
-            <View style={styles.settingIcon}>
-                <Text style={styles.settingIconText}>{icon}</Text>
-            </View>
-
-            <View style={styles.settingInfo}>
-                <Text style={styles.settingTitle}>{title}</Text>
-                <Text style={styles.settingSubtitle}>{subtitle}</Text>
-            </View>
-
-            <Text style={styles.settingArrow}>›</Text>
-        </TouchableOpacity>
-    );
-}
-
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F5F7FB',
-    },
     content: {
         padding: 20,
         paddingBottom: 32,
@@ -141,27 +225,19 @@ const styles = StyleSheet.create({
     heading: {
         fontSize: 27,
         fontWeight: '900',
-        color: '#172033',
     },
     subtitle: {
         fontSize: 13,
-        color: '#64748B',
         marginTop: 5,
     },
     headerIcon: {
         width: 44,
         height: 44,
         borderRadius: 14,
-        backgroundColor: '#EEF2FF',
         justifyContent: 'center',
         alignItems: 'center',
     },
-    headerIconText: {
-        fontSize: 22,
-        color: '#4338CA',
-    },
     profileCard: {
-        backgroundColor: '#4338CA',
         borderRadius: 20,
         padding: 18,
         flexDirection: 'row',
@@ -181,10 +257,6 @@ const styles = StyleSheet.create({
         fontWeight: '900',
         color: '#4338CA',
     },
-    profileInfo: {
-        flex: 1,
-        marginLeft: 14,
-    },
     profileName: {
         fontSize: 16,
         fontWeight: '800',
@@ -195,10 +267,6 @@ const styles = StyleSheet.create({
         color: '#DDE2FF',
         marginTop: 4,
     },
-    profileArrow: {
-        fontSize: 28,
-        color: '#FFFFFF',
-    },
     sectionTitle: {
         fontSize: 11,
         fontWeight: '800',
@@ -208,12 +276,10 @@ const styles = StyleSheet.create({
         marginLeft: 4,
     },
     sectionCard: {
-        backgroundColor: '#FFFFFF',
         borderRadius: 18,
         paddingHorizontal: 15,
         marginBottom: 26,
         borderWidth: 1,
-        borderColor: '#E8ECF3',
     },
     settingItem: {
         flexDirection: 'row',
@@ -224,11 +290,10 @@ const styles = StyleSheet.create({
         width: 42,
         height: 42,
         borderRadius: 13,
-        backgroundColor: '#F1F4FA',
         justifyContent: 'center',
         alignItems: 'center',
     },
-    settingIconText: {
+    iconText: {
         fontSize: 19,
     },
     settingInfo: {
@@ -238,20 +303,16 @@ const styles = StyleSheet.create({
     settingTitle: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#172033',
     },
     settingSubtitle: {
         fontSize: 12,
-        color: '#94A3B8',
         marginTop: 4,
     },
-    settingArrow: {
+    arrow: {
         fontSize: 24,
-        color: '#94A3B8',
     },
     separator: {
         height: 1,
-        backgroundColor: '#F1F3F7',
         marginLeft: 55,
     },
     footer: {
@@ -262,11 +323,9 @@ const styles = StyleSheet.create({
     footerTitle: {
         fontSize: 13,
         fontWeight: '800',
-        color: '#64748B',
     },
     footerSubtitle: {
         fontSize: 11,
-        color: '#94A3B8',
         marginTop: 5,
     },
 });
