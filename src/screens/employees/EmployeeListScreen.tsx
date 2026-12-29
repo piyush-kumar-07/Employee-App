@@ -28,7 +28,6 @@ type Props = EmployeeListScreenProps;
 function EmployeeListScreen({ navigation }: Props) {
     const dispatch = useAppDispatch();
 
-    // Redux state
     const employees = useAppSelector(
         state => state.employees.employees,
     );
@@ -41,7 +40,12 @@ function EmployeeListScreen({ navigation }: Props) {
         state => state.employees.error,
     );
 
-    // Local UI state
+    const isDarkMode = useAppSelector(
+        state => state.theme.isDarkMode,
+    );
+
+    const styles = getStyles(isDarkMode);
+
     const [refreshing, setRefreshing] = useState(false);
     const [search, setSearch] = useState('');
     const [selectedDepartment, setSelectedDepartment] = useState('All');
@@ -110,7 +114,10 @@ function EmployeeListScreen({ navigation }: Props) {
     if (loading && employees.length === 0) {
         return (
             <View style={styles.center}>
-                <ActivityIndicator size="large" color="#4338CA" />
+                <ActivityIndicator
+                    size="large"
+                    color={isDarkMode ? '#A5B4FC' : '#4338CA'}
+                />
 
                 <Text style={styles.stateText}>
                     Loading employees...
@@ -302,7 +309,9 @@ function EmployeeListScreen({ navigation }: Props) {
                             <TextInput
                                 style={styles.searchInput}
                                 placeholder="Search employees..."
-                                placeholderTextColor="#94A3B8"
+                                placeholderTextColor={
+                                    isDarkMode ? '#6B7280' : '#94A3B8'
+                                }
                                 value={search}
                                 onChangeText={setSearch}
                                 autoCapitalize="none"
@@ -412,448 +421,449 @@ function EmployeeListScreen({ navigation }: Props) {
     );
 }
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F5F7FB',
-    },
-
-    listContent: {
-        paddingHorizontal: 20,
-        paddingTop: 12,
-        paddingBottom: 30,
-        flexGrow: 1,
-    },
-
-    // Header
-    topHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 29,
-    },
-
-    headerContent: {
-        flex: 1,
-    },
-
-    welcomeText: {
-        color: '#64748B',
-        fontSize: 11,
-        fontWeight: '800',
-        letterSpacing: 1.3,
-        marginBottom: 7,
-    },
-
-    heading: {
-        color: '#172033',
-        fontSize: 30,
-        fontWeight: '800',
-        letterSpacing: -0.6,
-    },
-
-    subtitle: {
-        color: '#64748B',
-        fontSize: 13,
-        marginTop: 5,
-    },
-
-    profileAvatar: {
-        width: 58,
-        height: 58,
-        borderRadius: 19,
-        backgroundColor: '#E6E9FF',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginLeft: 10,
-    },
-
-    profileInitial: {
-        color: '#4338CA',
-        fontSize: 17,
-        fontWeight: '800',
-    },
-
-    // Statistics
-    overviewTitle: {
-        color: '#172033',
-        fontSize: 19,
-        fontWeight: '800',
-        marginBottom: 15,
-    },
-
-    statsContainer: {
-        flexDirection: 'row',
-        gap: 13,
-        marginBottom: 32,
-    },
-
-    statCard: {
-        flex: 1,
-        minHeight: 120,
-        borderRadius: 19,
-        padding: 17,
-        justifyContent: 'space-between',
-    },
-
-    primaryStat: {
-        backgroundColor: '#4338CA',
-    },
-
-    secondaryStat: {
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
-        borderColor: '#E8ECF3',
-        elevation: 2,
-        shadowColor: '#000000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
+const getStyles = (isDarkMode: boolean) =>
+    StyleSheet.create({
+        container: {
+            flex: 1,
+            backgroundColor: isDarkMode ? '#111827' : '#F5F7FB',
         },
-        shadowOpacity: 0.05,
-        shadowRadius: 5,
-    },
 
-    statIcon: {
-        fontSize: 24,
-        color: '#FFFFFF',
-    },
-
-    departmentIcon: {
-        fontSize: 24,
-        color: '#4338CA',
-    },
-
-    primaryStatValue: {
-        fontSize: 32,
-        fontWeight: '800',
-        color: '#FFFFFF',
-    },
-
-    secondaryStatValue: {
-        fontSize: 32,
-        fontWeight: '800',
-        color: '#172033',
-    },
-
-    statLabel: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: '#FFFFFF',
-    },
-
-    secondaryStatLabel: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: '#64748B',
-    },
-
-    // Employee section
-    sectionHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 18,
-    },
-
-    sectionTitle: {
-        fontSize: 20,
-        fontWeight: '800',
-        color: '#172033',
-    },
-
-    sectionSubtitle: {
-        color: '#94A3B8',
-        fontSize: 12,
-        marginTop: 5,
-    },
-
-    addButton: {
-        backgroundColor: '#4338CA',
-        paddingHorizontal: 17,
-        paddingVertical: 11,
-        borderRadius: 12,
-    },
-
-    addButtonText: {
-        color: '#FFFFFF',
-        fontWeight: '700',
-        fontSize: 13,
-    },
-
-    buttonPressed: {
-        opacity: 0.8,
-        transform: [{ scale: 0.97 }],
-    },
-
-    // Search
-    searchBox: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#FFFFFF',
-        borderRadius: 15,
-        borderWidth: 1,
-        borderColor: '#E8ECF3',
-        paddingHorizontal: 15,
-        marginBottom: 22,
-        minHeight: 54,
-    },
-
-    searchIcon: {
-        color: '#64748B',
-        fontSize: 25,
-        marginRight: 10,
-    },
-
-    searchInput: {
-        flex: 1,
-        minHeight: 52,
-        fontSize: 14,
-        color: '#172033',
-    },
-
-    clearButton: {
-        width: 26,
-        height: 26,
-        borderRadius: 13,
-        backgroundColor: '#EEF0F5',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-
-    clearText: {
-        color: '#475569',
-        fontSize: 19,
-        fontWeight: '700',
-        lineHeight: 22,
-    },
-
-    // Filters
-    filterHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 12,
-    },
-
-    filterHeading: {
-        fontSize: 13,
-        fontWeight: '700',
-        color: '#475569',
-    },
-
-    filterCount: {
-        color: '#94A3B8',
-        fontSize: 11,
-    },
-
-    filterContainer: {
-        gap: 9,
-        paddingBottom: 24,
-    },
-
-    filterChip: {
-        backgroundColor: '#FFFFFF',
-        paddingHorizontal: 16,
-        paddingVertical: 10,
-        borderRadius: 22,
-        borderWidth: 1,
-        borderColor: '#E2E8F0',
-    },
-
-    selectedChip: {
-        backgroundColor: '#4338CA',
-        borderColor: '#4338CA',
-    },
-
-    filterText: {
-        color: '#64748B',
-        fontSize: 12,
-        fontWeight: '600',
-    },
-
-    selectedFilterText: {
-        color: '#FFFFFF',
-    },
-
-    // List heading
-    listHeading: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 15,
-    },
-
-    listTitle: {
-        color: '#172033',
-        fontSize: 17,
-        fontWeight: '800',
-    },
-
-    listCount: {
-        color: '#94A3B8',
-        fontSize: 12,
-        fontWeight: '600',
-    },
-
-    // Employee card
-    employeeCard: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#FFFFFF',
-        borderRadius: 17,
-        padding: 14,
-        marginBottom: 12,
-        borderWidth: 1,
-        borderColor: '#E8ECF3',
-        elevation: 1,
-        shadowColor: '#000000',
-        shadowOffset: {
-            width: 0,
-            height: 1,
+        listContent: {
+            paddingHorizontal: 20,
+            paddingTop: 12,
+            paddingBottom: 30,
+            flexGrow: 1,
         },
-        shadowOpacity: 0.04,
-        shadowRadius: 4,
-    },
 
-    cardPressed: {
-        opacity: 0.75,
-        transform: [{ scale: 0.985 }],
-    },
+        // Header
+        topHeader: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 29,
+        },
 
-    avatar: {
-        width: 51,
-        height: 51,
-        borderRadius: 16,
-        backgroundColor: '#EEF0FF',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: 13,
-    },
+        headerContent: {
+            flex: 1,
+        },
 
-    avatarText: {
-        color: '#4338CA',
-        fontSize: 15,
-        fontWeight: '800',
-    },
+        welcomeText: {
+            color: isDarkMode ? '#9CA3AF' : '#64748B',
+            fontSize: 11,
+            fontWeight: '800',
+            letterSpacing: 1.3,
+            marginBottom: 7,
+        },
 
-    employeeInfo: {
-        flex: 1,
-    },
+        heading: {
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+            fontSize: 30,
+            fontWeight: '800',
+            letterSpacing: -0.6,
+        },
 
-    employeeName: {
-        color: '#172033',
-        fontSize: 14,
-        fontWeight: '800',
-    },
+        subtitle: {
+            color: isDarkMode ? '#9CA3AF' : '#64748B',
+            fontSize: 13,
+            marginTop: 5,
+        },
 
-    jobTitle: {
-        color: '#64748B',
-        fontSize: 11,
-        marginTop: 4,
-    },
+        profileAvatar: {
+            width: 58,
+            height: 58,
+            borderRadius: 19,
+            backgroundColor: isDarkMode ? '#312E81' : '#E6E9FF',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: 10,
+        },
 
-    employeeEmail: {
-        color: '#94A3B8',
-        fontSize: 11,
-        marginTop: 4,
-    },
+        profileInitial: {
+            color: isDarkMode ? '#C7D2FE' : '#4338CA',
+            fontSize: 17,
+            fontWeight: '800',
+        },
 
-    departmentBadge: {
-        alignSelf: 'flex-start',
-        backgroundColor: '#EEF2FF',
-        borderRadius: 7,
-        paddingHorizontal: 9,
-        paddingVertical: 5,
-        marginTop: 8,
-    },
+        // Statistics
+        overviewTitle: {
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+            fontSize: 19,
+            fontWeight: '800',
+            marginBottom: 15,
+        },
 
-    departmentText: {
-        color: '#4338CA',
-        fontSize: 10,
-        fontWeight: '700',
-    },
+        statsContainer: {
+            flexDirection: 'row',
+            gap: 13,
+            marginBottom: 32,
+        },
 
-    chevron: {
-        color: '#94A3B8',
-        fontSize: 26,
-        marginLeft: 8,
-    },
+        statCard: {
+            flex: 1,
+            minHeight: 120,
+            borderRadius: 19,
+            padding: 17,
+            justifyContent: 'space-between',
+        },
 
-    // Loading and error states
-    center: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 24,
-        backgroundColor: '#F5F7FB',
-    },
+        primaryStat: {
+            backgroundColor: '#4338CA',
+        },
 
-    stateText: {
-        color: '#64748B',
-        fontSize: 13,
-        marginTop: 12,
-        textAlign: 'center',
-    },
+        secondaryStat: {
+            backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+            borderWidth: 1,
+            borderColor: isDarkMode ? '#374151' : '#E8ECF3',
+            elevation: isDarkMode ? 0 : 2,
+            shadowColor: '#000000',
+            shadowOffset: {
+                width: 0,
+                height: 2,
+            },
+            shadowOpacity: isDarkMode ? 0 : 0.05,
+            shadowRadius: 5,
+        },
 
-    errorTitle: {
-        color: '#DC2626',
-        fontSize: 18,
-        fontWeight: '800',
-    },
+        statIcon: {
+            fontSize: 24,
+            color: '#FFFFFF',
+        },
 
-    retryButton: {
-        marginTop: 18,
-        backgroundColor: '#4338CA',
-        paddingHorizontal: 24,
-        paddingVertical: 12,
-        borderRadius: 11,
-    },
+        departmentIcon: {
+            fontSize: 24,
+            color: isDarkMode ? '#A5B4FC' : '#4338CA',
+        },
 
-    retryText: {
-        color: '#FFFFFF',
-        fontWeight: '700',
-    },
+        primaryStatValue: {
+            fontSize: 32,
+            fontWeight: '800',
+            color: '#FFFFFF',
+        },
 
-    // Empty state
-    emptyContainer: {
-        alignItems: 'center',
-        paddingVertical: 35,
-        paddingHorizontal: 20,
-    },
+        secondaryStatValue: {
+            fontSize: 32,
+            fontWeight: '800',
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+        },
 
-    emptyIcon: {
-        color: '#A5B4FC',
-        fontSize: 42,
-        marginBottom: 10,
-    },
+        statLabel: {
+            fontSize: 13,
+            fontWeight: '600',
+            color: '#FFFFFF',
+        },
 
-    emptyTitle: {
-        color: '#172033',
-        fontSize: 16,
-        fontWeight: '800',
-    },
+        secondaryStatLabel: {
+            fontSize: 13,
+            fontWeight: '600',
+            color: isDarkMode ? '#9CA3AF' : '#64748B',
+        },
 
-    emptySubtitle: {
-        color: '#94A3B8',
-        fontSize: 12,
-        marginTop: 7,
-        textAlign: 'center',
-    },
+        // Employee section
+        sectionHeader: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 18,
+        },
 
-    resetButton: {
-        backgroundColor: '#EEF2FF',
-        paddingHorizontal: 16,
-        paddingVertical: 10,
-        borderRadius: 9,
-        marginTop: 16,
-    },
+        sectionTitle: {
+            fontSize: 20,
+            fontWeight: '800',
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+        },
 
-    resetButtonText: {
-        color: '#4338CA',
-        fontSize: 12,
-        fontWeight: '700',
-    },
-});
+        sectionSubtitle: {
+            color: isDarkMode ? '#9CA3AF' : '#94A3B8',
+            fontSize: 12,
+            marginTop: 5,
+        },
+
+        addButton: {
+            backgroundColor: '#4338CA',
+            paddingHorizontal: 17,
+            paddingVertical: 11,
+            borderRadius: 12,
+        },
+
+        addButtonText: {
+            color: '#FFFFFF',
+            fontWeight: '700',
+            fontSize: 13,
+        },
+
+        buttonPressed: {
+            opacity: 0.8,
+            transform: [{ scale: 0.97 }],
+        },
+
+        // Search
+        searchBox: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+            borderRadius: 15,
+            borderWidth: 1,
+            borderColor: isDarkMode ? '#374151' : '#E8ECF3',
+            paddingHorizontal: 15,
+            marginBottom: 22,
+            minHeight: 54,
+        },
+
+        searchIcon: {
+            color: isDarkMode ? '#9CA3AF' : '#64748B',
+            fontSize: 25,
+            marginRight: 10,
+        },
+
+        searchInput: {
+            flex: 1,
+            minHeight: 52,
+            fontSize: 14,
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+        },
+
+        clearButton: {
+            width: 26,
+            height: 26,
+            borderRadius: 13,
+            backgroundColor: isDarkMode ? '#374151' : '#EEF0F5',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+
+        clearText: {
+            color: isDarkMode ? '#E5E7EB' : '#475569',
+            fontSize: 19,
+            fontWeight: '700',
+            lineHeight: 22,
+        },
+
+        // Filters
+        filterHeader: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 12,
+        },
+
+        filterHeading: {
+            fontSize: 13,
+            fontWeight: '700',
+            color: isDarkMode ? '#D1D5DB' : '#475569',
+        },
+
+        filterCount: {
+            color: isDarkMode ? '#9CA3AF' : '#94A3B8',
+            fontSize: 11,
+        },
+
+        filterContainer: {
+            gap: 9,
+            paddingBottom: 24,
+        },
+
+        filterChip: {
+            backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            borderRadius: 22,
+            borderWidth: 1,
+            borderColor: isDarkMode ? '#374151' : '#E2E8F0',
+        },
+
+        selectedChip: {
+            backgroundColor: '#4338CA',
+            borderColor: '#4338CA',
+        },
+
+        filterText: {
+            color: isDarkMode ? '#D1D5DB' : '#64748B',
+            fontSize: 12,
+            fontWeight: '600',
+        },
+
+        selectedFilterText: {
+            color: '#FFFFFF',
+        },
+
+        // List heading
+        listHeading: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 15,
+        },
+
+        listTitle: {
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+            fontSize: 17,
+            fontWeight: '800',
+        },
+
+        listCount: {
+            color: isDarkMode ? '#9CA3AF' : '#94A3B8',
+            fontSize: 12,
+            fontWeight: '600',
+        },
+
+        // Employee card
+        employeeCard: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+            borderRadius: 17,
+            padding: 14,
+            marginBottom: 12,
+            borderWidth: 1,
+            borderColor: isDarkMode ? '#374151' : '#E8ECF3',
+            elevation: isDarkMode ? 0 : 1,
+            shadowColor: '#000000',
+            shadowOffset: {
+                width: 0,
+                height: 1,
+            },
+            shadowOpacity: isDarkMode ? 0 : 0.04,
+            shadowRadius: 4,
+        },
+
+        cardPressed: {
+            opacity: 0.75,
+            transform: [{ scale: 0.985 }],
+        },
+
+        avatar: {
+            width: 51,
+            height: 51,
+            borderRadius: 16,
+            backgroundColor: isDarkMode ? '#312E81' : '#EEF0FF',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginRight: 13,
+        },
+
+        avatarText: {
+            color: isDarkMode ? '#C7D2FE' : '#4338CA',
+            fontSize: 15,
+            fontWeight: '800',
+        },
+
+        employeeInfo: {
+            flex: 1,
+        },
+
+        employeeName: {
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+            fontSize: 14,
+            fontWeight: '800',
+        },
+
+        jobTitle: {
+            color: isDarkMode ? '#D1D5DB' : '#64748B',
+            fontSize: 11,
+            marginTop: 4,
+        },
+
+        employeeEmail: {
+            color: isDarkMode ? '#9CA3AF' : '#94A3B8',
+            fontSize: 11,
+            marginTop: 4,
+        },
+
+        departmentBadge: {
+            alignSelf: 'flex-start',
+            backgroundColor: isDarkMode ? '#312E81' : '#EEF2FF',
+            borderRadius: 7,
+            paddingHorizontal: 9,
+            paddingVertical: 5,
+            marginTop: 8,
+        },
+
+        departmentText: {
+            color: isDarkMode ? '#C7D2FE' : '#4338CA',
+            fontSize: 10,
+            fontWeight: '700',
+        },
+
+        chevron: {
+            color: isDarkMode ? '#9CA3AF' : '#94A3B8',
+            fontSize: 26,
+            marginLeft: 8,
+        },
+
+        // Loading and error states
+        center: {
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: 24,
+            backgroundColor: isDarkMode ? '#111827' : '#F5F7FB',
+        },
+
+        stateText: {
+            color: isDarkMode ? '#9CA3AF' : '#64748B',
+            fontSize: 13,
+            marginTop: 12,
+            textAlign: 'center',
+        },
+
+        errorTitle: {
+            color: isDarkMode ? '#FCA5A5' : '#DC2626',
+            fontSize: 18,
+            fontWeight: '800',
+        },
+
+        retryButton: {
+            marginTop: 18,
+            backgroundColor: '#4338CA',
+            paddingHorizontal: 24,
+            paddingVertical: 12,
+            borderRadius: 11,
+        },
+
+        retryText: {
+            color: '#FFFFFF',
+            fontWeight: '700',
+        },
+
+        // Empty state
+        emptyContainer: {
+            alignItems: 'center',
+            paddingVertical: 35,
+            paddingHorizontal: 20,
+        },
+
+        emptyIcon: {
+            color: isDarkMode ? '#A5B4FC' : '#A5B4FC',
+            fontSize: 42,
+            marginBottom: 10,
+        },
+
+        emptyTitle: {
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+            fontSize: 16,
+            fontWeight: '800',
+        },
+
+        emptySubtitle: {
+            color: isDarkMode ? '#9CA3AF' : '#94A3B8',
+            fontSize: 12,
+            marginTop: 7,
+            textAlign: 'center',
+        },
+
+        resetButton: {
+            backgroundColor: isDarkMode ? '#312E81' : '#EEF2FF',
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            borderRadius: 9,
+            marginTop: 16,
+        },
+
+        resetButtonText: {
+            color: isDarkMode ? '#C7D2FE' : '#4338CA',
+            fontSize: 12,
+            fontWeight: '700',
+        },
+    });
 
 export default EmployeeListScreen;

@@ -16,6 +16,12 @@ function HomeScreen({ navigation }: HomeScreenProps) {
         state => state.employees.employees,
     );
 
+    const isDarkMode = useAppSelector(
+        state => state.theme.isDarkMode,
+    );
+
+    const styles = getStyles(isDarkMode);
+
     const departments = useMemo(() => {
         return new Set(
             employees
@@ -68,6 +74,7 @@ function HomeScreen({ navigation }: HomeScreenProps) {
                         Employees
                     </Text>
                 </View>
+
                 <View style={styles.departmentCard}>
                     <Text style={styles.departmentIcon}>▦</Text>
 
@@ -213,300 +220,301 @@ function HomeScreen({ navigation }: HomeScreenProps) {
     );
 }
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F5F7FB',
-    },
-
-    content: {
-        paddingHorizontal: 20,
-        paddingTop: 12,
-        paddingBottom: 30,
-    },
-
-    // Header
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 32,
-        marginTop: 12,
-    },
-
-    headerContent: {
-        flex: 1,
-    },
-
-    greeting: {
-        color: '#64748B',
-        fontSize: 11,
-        fontWeight: '800',
-        letterSpacing: 1.4,
-    },
-
-    heading: {
-        color: '#172033',
-        fontSize: 30,
-        fontWeight: '800',
-        marginTop: 7,
-        letterSpacing: -0.7,
-    },
-
-    subtitle: {
-        color: '#64748B',
-        fontSize: 13,
-        marginTop: 5,
-    },
-
-    avatar: {
-        width: 58,
-        height: 58,
-        borderRadius: 19,
-        backgroundColor: '#E6E9FF',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginLeft: 10,
-    },
-
-    avatarText: {
-        color: '#4338CA',
-        fontSize: 17,
-        fontWeight: '800',
-    },
-
-    // Overview
-    sectionTitle: {
-        color: '#172033',
-        fontSize: 19,
-        fontWeight: '800',
-        marginBottom: 16,
-    },
-
-    statsRow: {
-        marginBottom: 32,
-    },
-    statRow: {
-        flexDirection: 'row',
-        gap: 12,
-        marginBottom: 32,
-    },
-    statCard: {
-        flex: 1,
-        minHeight: 155,
-        padding: 17,
-        borderRadius: 18,
-        backgroundColor: '#4338CA',
-        justifyContent: 'space-between',
-    },
-    statIcon: {
-        fontSize: 34,
-        color: '#FFFFFF',
-    },
-    statNumber: {
-        fontSize: 32,
-        fontWeight: '800',
-        color: '#FFFFFF',
-    },
-    statLabel: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: '#FFFFFF',
-
-
-    },
-
-    departmentCard: {
-        backgroundColor: '#FFFFFF',
-        minHeight: 155,
-        padding: 20,
-        borderRadius: 20,
-        justifyContent: 'space-between',
-        borderWidth: 1,
-        borderColor: '#E8ECF3',
-        elevation: 3,
-        shadowColor: '#000000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
+const getStyles = (isDarkMode: boolean) =>
+    StyleSheet.create({
+        container: {
+            flex: 1,
+            backgroundColor: isDarkMode ? '#111827' : '#F5F7FB',
         },
-        shadowOpacity: 0.06,
-        shadowRadius: 7,
-    },
 
-    departmentIcon: {
-        fontSize: 25,
-        color: '#4338CA',
-    },
-
-    departmentNumber: {
-        fontSize: 34,
-        fontWeight: '800',
-        color: '#172033',
-        marginTop: 12,
-    },
-
-    departmentLabel: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: '#64748B',
-        marginTop: 5,
-    },
-
-    // Quick Actions
-    actionsContainer: {
-        gap: 13,
-        marginBottom: 32,
-    },
-
-    actionCard: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 17,
-        minHeight: 91,
-        paddingHorizontal: 15,
-        paddingVertical: 14,
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1,
-        borderColor: '#E8ECF3',
-        elevation: 1,
-        shadowColor: '#000000',
-        shadowOffset: {
-            width: 0,
-            height: 1,
+        content: {
+            paddingHorizontal: 20,
+            paddingTop: 12,
+            paddingBottom: 30,
         },
-        shadowOpacity: 0.04,
-        shadowRadius: 4,
-    },
 
-    actionIcon: {
-        width: 54,
-        height: 54,
-        borderRadius: 16,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+        // Header
+        header: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 32,
+            marginTop: 12,
+        },
 
-    addIcon: {
-        backgroundColor: '#E8E9FF',
-    },
+        headerContent: {
+            flex: 1,
+        },
 
-    viewIcon: {
-        backgroundColor: '#DCFCE7',
-    },
+        greeting: {
+            color: isDarkMode ? '#9CA3AF' : '#64748B',
+            fontSize: 11,
+            fontWeight: '800',
+            letterSpacing: 1.4,
+        },
 
-    actionIconText: {
-        fontSize: 30,
-        color: '#4338CA',
-        fontWeight: '600',
-    },
+        heading: {
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+            fontSize: 30,
+            fontWeight: '800',
+            marginTop: 7,
+            letterSpacing: -0.7,
+        },
 
-    actionInfo: {
-        flex: 1,
-        marginLeft: 15,
-    },
+        subtitle: {
+            color: isDarkMode ? '#9CA3AF' : '#64748B',
+            fontSize: 13,
+            marginTop: 5,
+        },
 
-    actionTitle: {
-        color: '#172033',
-        fontSize: 15,
-        fontWeight: '800',
-    },
+        avatar: {
+            width: 58,
+            height: 58,
+            borderRadius: 19,
+            backgroundColor: isDarkMode ? '#312E81' : '#E6E9FF',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: 10,
+        },
 
-    actionSubtitle: {
-        color: '#94A3B8',
-        fontSize: 12,
-        marginTop: 5,
-    },
+        avatarText: {
+            color: isDarkMode ? '#C7D2FE' : '#4338CA',
+            fontSize: 17,
+            fontWeight: '800',
+        },
 
-    arrow: {
-        color: '#94A3B8',
-        fontSize: 27,
-        marginLeft: 8,
-    },
+        // Overview
+        sectionTitle: {
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+            fontSize: 19,
+            fontWeight: '800',
+            marginBottom: 16,
+        },
 
-    // Recent Employees
-    recentHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 17,
-    },
+        statsRow: {
+            flexDirection: 'row',
+            gap: 12,
+            marginBottom: 32,
+        },
 
-    recentSubtitle: {
-        color: '#94A3B8',
-        fontSize: 12,
-        marginTop: -9,
-    },
+        statCard: {
+            flex: 1,
+            minHeight: 155,
+            padding: 17,
+            borderRadius: 18,
+            backgroundColor: isDarkMode ? '#4338CA' : '#4338CA',
+            justifyContent: 'space-between',
+        },
 
-    seeAll: {
-        color: '#4338CA',
-        fontSize: 13,
-        fontWeight: '700',
-    },
+        statIcon: {
+            fontSize: 34,
+            color: '#FFFFFF',
+        },
 
-    employeeRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#FFFFFF',
-        minHeight: 88,
-        paddingHorizontal: 14,
-        paddingVertical: 13,
-        borderRadius: 17,
-        marginBottom: 12,
-        borderWidth: 1,
-        borderColor: '#E8ECF3',
-    },
+        statNumber: {
+            fontSize: 32,
+            fontWeight: '800',
+            color: '#FFFFFF',
+        },
 
-    employeeAvatar: {
-        width: 51,
-        height: 51,
-        borderRadius: 15,
-        backgroundColor: '#EEF0FF',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+        statLabel: {
+            fontSize: 13,
+            fontWeight: '600',
+            color: '#FFFFFF',
+        },
 
-    employeeAvatarText: {
-        color: '#4338CA',
-        fontSize: 14,
-        fontWeight: '800',
-    },
+        departmentCard: {
+            flex: 1,
+            backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+            minHeight: 155,
+            padding: 20,
+            borderRadius: 20,
+            justifyContent: 'space-between',
+            borderWidth: 1,
+            borderColor: isDarkMode ? '#374151' : '#E8ECF3',
+            elevation: 3,
+            shadowColor: '#000000',
+            shadowOffset: {
+                width: 0,
+                height: 2,
+            },
+            shadowOpacity: isDarkMode ? 0 : 0.06,
+            shadowRadius: 7,
+        },
 
-    employeeInfo: {
-        flex: 1,
-        marginLeft: 14,
-    },
+        departmentIcon: {
+            fontSize: 25,
+            color: isDarkMode ? '#A5B4FC' : '#4338CA',
+        },
 
-    employeeName: {
-        color: '#172033',
-        fontSize: 14,
-        fontWeight: '800',
-    },
+        departmentNumber: {
+            fontSize: 34,
+            fontWeight: '800',
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+            marginTop: 12,
+        },
 
-    employeeRole: {
-        color: '#94A3B8',
-        fontSize: 12,
-        marginTop: 5,
-    },
+        departmentLabel: {
+            fontSize: 13,
+            fontWeight: '600',
+            color: isDarkMode ? '#9CA3AF' : '#64748B',
+            marginTop: 5,
+        },
 
-    emptyCard: {
-        backgroundColor: '#FFFFFF',
-        padding: 24,
-        borderRadius: 16,
-        alignItems: 'center',
-        borderWidth: 1,
-        borderColor: '#E8ECF3',
-    },
+        // Quick Actions
+        actionsContainer: {
+            gap: 13,
+            marginBottom: 32,
+        },
 
-    emptyText: {
-        color: '#64748B',
-        fontSize: 13,
-    },
+        actionCard: {
+            backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+            borderRadius: 17,
+            minHeight: 91,
+            paddingHorizontal: 15,
+            paddingVertical: 14,
+            flexDirection: 'row',
+            alignItems: 'center',
+            borderWidth: 1,
+            borderColor: isDarkMode ? '#374151' : '#E8ECF3',
+            elevation: 1,
+            shadowColor: '#000000',
+            shadowOffset: {
+                width: 0,
+                height: 1,
+            },
+            shadowOpacity: isDarkMode ? 0 : 0.04,
+            shadowRadius: 4,
+        },
 
-    pressed: {
-        opacity: 0.75,
-        transform: [{ scale: 0.985 }],
-    },
-});
+        actionIcon: {
+            width: 54,
+            height: 54,
+            borderRadius: 16,
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+
+        addIcon: {
+            backgroundColor: isDarkMode ? '#312E81' : '#E8E9FF',
+        },
+
+        viewIcon: {
+            backgroundColor: isDarkMode ? '#14532D' : '#DCFCE7',
+        },
+
+        actionIconText: {
+            fontSize: 30,
+            color: isDarkMode ? '#A5B4FC' : '#4338CA',
+            fontWeight: '600',
+        },
+
+        actionInfo: {
+            flex: 1,
+            marginLeft: 15,
+        },
+
+        actionTitle: {
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+            fontSize: 15,
+            fontWeight: '800',
+        },
+
+        actionSubtitle: {
+            color: isDarkMode ? '#9CA3AF' : '#94A3B8',
+            fontSize: 12,
+            marginTop: 5,
+        },
+
+        arrow: {
+            color: isDarkMode ? '#9CA3AF' : '#94A3B8',
+            fontSize: 27,
+            marginLeft: 8,
+        },
+
+        // Recent Employees
+        recentHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 17,
+        },
+
+        recentSubtitle: {
+            color: isDarkMode ? '#9CA3AF' : '#94A3B8',
+            fontSize: 12,
+            marginTop: -9,
+        },
+
+        seeAll: {
+            color: isDarkMode ? '#A5B4FC' : '#4338CA',
+            fontSize: 13,
+            fontWeight: '700',
+        },
+
+        employeeRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+            minHeight: 88,
+            paddingHorizontal: 14,
+            paddingVertical: 13,
+            borderRadius: 17,
+            marginBottom: 12,
+            borderWidth: 1,
+            borderColor: isDarkMode ? '#374151' : '#E8ECF3',
+        },
+
+        employeeAvatar: {
+            width: 51,
+            height: 51,
+            borderRadius: 15,
+            backgroundColor: isDarkMode ? '#312E81' : '#EEF0FF',
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+
+        employeeAvatarText: {
+            color: isDarkMode ? '#C7D2FE' : '#4338CA',
+            fontSize: 14,
+            fontWeight: '800',
+        },
+
+        employeeInfo: {
+            flex: 1,
+            marginLeft: 14,
+        },
+
+        employeeName: {
+            color: isDarkMode ? '#F9FAFB' : '#172033',
+            fontSize: 14,
+            fontWeight: '800',
+        },
+
+        employeeRole: {
+            color: isDarkMode ? '#9CA3AF' : '#94A3B8',
+            fontSize: 12,
+            marginTop: 5,
+        },
+
+        emptyCard: {
+            backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
+            padding: 24,
+            borderRadius: 16,
+            alignItems: 'center',
+            borderWidth: 1,
+            borderColor: isDarkMode ? '#374151' : '#E8ECF3',
+        },
+
+        emptyText: {
+            color: isDarkMode ? '#9CA3AF' : '#64748B',
+            fontSize: 13,
+        },
+
+        pressed: {
+            opacity: 0.75,
+            transform: [{ scale: 0.985 }],
+        },
+    });
 
 export default HomeScreen;
